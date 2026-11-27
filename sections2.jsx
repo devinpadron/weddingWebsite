@@ -678,7 +678,7 @@ function PassportUpload({ code, received }) {
             type="file"
             accept="image/jpeg,image/png,image/heic,image/heif,application/pdf"
             onChange={(e) => { setFile(e.target.files[0] || null); setState('idle'); }}
-            style={{ fontFamily: 'Jost, sans-serif', fontSize: 14, color: 'var(--espresso)', maxWidth: '100%' }}
+            style={{ fontFamily: 'EB Garamond, serif', fontSize: 14, color: 'var(--espresso)', maxWidth: '100%' }}
           />
         </label>
       </div>
@@ -976,7 +976,7 @@ function RSVPModal({ open, onClose }) {
 
         {submitted ? (
           <div style={{ textAlign: 'center', padding: '40px 0' }}>
-            <Monogram style="S & D" size={56} />
+            <Monogram size={72} />
             <p className="serif-italic" style={{ fontSize: 36, marginTop: 36, marginBottom: 18, lineHeight: 1.2 }}>
               {data.attending === 'yes' ? 'We can\u2019t wait to see you.' : 'We\u2019ll miss you dearly.'}
             </p>
@@ -1106,7 +1106,7 @@ function RSVPModal({ open, onClose }) {
                     onChange={(e) => setField('diet', e.target.value)}
                     rows={3}
                     placeholder="e.g. Maria: gluten free. John: allergic to shellfish."
-                    style={{ ...inputStyle, resize: 'vertical', fontFamily: 'Jost, sans-serif', fontSize: 15, fontStyle: 'normal' }}
+                    style={{ ...inputStyle, resize: 'vertical', fontFamily: 'EB Garamond, serif', fontSize: 15, fontStyle: 'normal' }}
                   />
                 </Field>
                 <Field label="A song to fill the dance floor">
@@ -1149,7 +1149,7 @@ function RSVPModal({ open, onClose }) {
                     onChange={(e) => setField('message', e.target.value)}
                     rows={5}
                     placeholder={'Anything you\u2019d like us to know\u2026'}
-                    style={{ ...inputStyle, resize: 'vertical', fontFamily: 'Jost, sans-serif' }}
+                    style={{ ...inputStyle, resize: 'vertical', fontFamily: 'EB Garamond, serif' }}
                   />
                 </Field>
                 <div style={{
@@ -1255,7 +1255,7 @@ function Footer({ monogram }) {
             </p>
           </div>
           <div style={{ textAlign: 'center' }}>
-            <Monogram style={monogram} size={44} color="var(--espresso)" />
+            <Monogram size={84} />
           </div>
           <div style={{ textAlign: 'right' }}>
             <p className="micro" style={{ marginBottom: 8 }}>The Place</p>

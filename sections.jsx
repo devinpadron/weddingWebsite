@@ -29,29 +29,16 @@ function useReveal(threshold = 0.15) {
 }
 
 /* ────────────────────────────────────────────────────────────────
-   Monogram — flexible: "S & D", "SD", "S · D"
+   Monogram — the calligraphic SD mark (palazzo/monogram.png as a mask,
+   so it inherits `color`). `size` is its height in px.
 ─────────────────────────────────────────────────────────────────*/
-function Monogram({ style = 'S & D', size = 52, color = 'var(--espresso)' }) {
-  return (
-    <span
-      className="serif"
-      style={{
-        fontSize: size,
-        letterSpacing: style === 'DS' ? '0.18em' : '0.32em',
-        color,
-        display: 'inline-block',
-        lineHeight: 1,
-        fontWeight: 300,
-        whiteSpace: 'nowrap',
-      }}
-    >
-      {style}
-    </span>
-  );
+function Monogram({ size, color = 'var(--espresso)' }) {
+  return <span role="img" aria-label="S and D" className="mono-mark" style={{ height: size, color }}></span>;
 }
 
 /* ────────────────────────────────────────────────────────────────
-   Nav — sticky, shrinks on scroll, opens drawer on mobile
+   Nav — links centred, RSVP at the right; clear over the hero,
+   paper once scrolled. Opens a drawer on mobile.
 ─────────────────────────────────────────────────────────────────*/
 function Nav({ monogram, onRSVP, solid = false }) {
   const [scrolled, setScrolled] = useState(false);
@@ -65,8 +52,10 @@ function Nav({ monogram, onRSVP, solid = false }) {
   }, []);
 
   const isSolid = solid || scrolled;
+  const ink = isSolid ? 'var(--espresso)' : '#F6EEDD';
 
   const links = [
+    { href: '/', label: 'Home' },
     { href: '/schedule/', label: 'Schedule' },
     { href: '/travel/', label: 'Travel' },
     { href: '/stay/', label: 'Stay' },
@@ -80,101 +69,58 @@ function Nav({ monogram, onRSVP, solid = false }) {
         position: 'fixed',
         top: 0, left: 0, right: 0,
         zIndex: 210,
+        color: ink,
         background: isSolid
-          ? 'rgba(245, 240, 232, 0.92)'
-          : 'linear-gradient(to bottom, rgba(20,14,8,0.30) 0%, rgba(20,14,8,0.24) 30%, rgba(20,14,8,0.15) 55%, rgba(20,14,8,0.06) 80%, rgba(20,14,8,0.015) 92%, rgba(20,14,8,0) 100%)',
-        backdropFilter: 'saturate(140%) blur(14px)',
-        WebkitBackdropFilter: 'saturate(140%) blur(14px)',
-        borderBottom: isSolid ? '0.5px solid var(--hairline)' : 'none',
-        maskImage: isSolid ? 'none' : 'linear-gradient(to bottom, black 0%, black 35%, transparent 100%)',
-        WebkitMaskImage: isSolid ? 'none' : 'linear-gradient(to bottom, black 0%, black 35%, transparent 100%)',
-        paddingBottom: isSolid ? 0 : 56,
-        transition: 'background 0.4s ease, border-color 0.4s ease, padding 0.4s ease, mask-image 0.4s ease',
+          ? 'color-mix(in srgb, var(--parchment) 93%, transparent)'
+          : 'linear-gradient(to bottom, rgba(34,18,8,0.42) 0%, rgba(34,18,8,0.18) 60%, rgba(34,18,8,0) 100%)',
+        backdropFilter: isSolid ? 'saturate(140%) blur(14px)' : 'none',
+        WebkitBackdropFilter: isSolid ? 'saturate(140%) blur(14px)' : 'none',
+        boxShadow: isSolid ? '0 0.5px 0 var(--hairline)' : 'none',
+        paddingBottom: isSolid ? 0 : 30,
+        transition: 'background 0.4s ease, box-shadow 0.4s ease, padding 0.4s ease, color 0.4s ease',
       }}
     >
       <div
-        className="container"
+        className="container nav-row"
         style={{
-          display: 'flex',
+          display: 'grid',
+          gridTemplateColumns: '1fr auto 1fr',
           alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: isSolid ? '14px 32px' : '22px 32px',
+          padding: isSolid ? '10px 32px' : '24px 32px',
           transition: 'padding 0.4s ease',
         }}
       >
-        <a
-          href="/"
-          style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}
-        >
-          <Monogram
-            style={monogram}
-            size={isSolid ? 22 : 26}
-            color={isSolid ? 'var(--espresso)' : 'rgba(245,240,232,0.95)'}
-          />
-          <span
-            className="micro"
-            style={{
-              display: isSolid ? 'none' : 'inline',
-              color: 'rgba(245,240,232,0.75)',
-            }}
-          >
-            VI · 01 · 27
-          </span>
+        <a href="/" aria-label="Samantha and Devin, home" className="nav-home" style={{ justifySelf: 'start', lineHeight: 0, opacity: isSolid ? 1 : 0, pointerEvents: isSolid ? 'auto' : 'none', transition: 'opacity 0.4s ease' }} tabIndex={isSolid ? 0 : -1}>
+          <Monogram size={42} color="currentColor" />
         </a>
 
-        {/* Desktop links */}
-        <nav
-          className="desktop-nav"
-          style={{ display: 'flex', alignItems: 'center', gap: 36 }}
-        >
+        <nav className="desktop-nav" style={{ display: 'flex', alignItems: 'center', gap: 'clamp(26px, 4vw, 52px)' }}>
           {links.map((l) => (
-            <a
-              key={l.href}
-              href={l.href}
-              className="small-caps"
-              style={{ color: isSolid ? 'var(--espresso)' : 'rgba(245,240,232,0.9)', opacity: 0.85 }}
-            >
-              {l.label}
-            </a>
+            <a key={l.href} href={l.href} className="nav-link">{l.label}</a>
           ))}
-          <button
-            onClick={onRSVP}
-            className="small-caps"
-            style={{
-              background: isSolid ? 'var(--espresso)' : 'transparent',
-              color: isSolid ? 'var(--parchment)' : 'rgba(245,240,232,0.9)',
-              border: isSolid ? 'none' : '0.5px solid rgba(245,240,232,0.6)',
-              padding: '10px 22px',
-              letterSpacing: '0.28em',
-              transition: 'background 0.4s ease, color 0.4s ease, border-color 0.4s ease',
-            }}
-          >
-            RSVP
-          </button>
         </nav>
+
+        <button onClick={onRSVP} className="nav-link desktop-nav" style={{ justifySelf: 'end', color: 'inherit', letterSpacing: '0.2em' }}>
+          RSVP
+        </button>
 
         {/* Mobile burger */}
         <button
           aria-label="Open menu"
           onClick={() => setOpen(true)}
           className="mobile-burger"
-          style={{
-            display: 'none',
-            background: 'transparent',
-            border: 'none',
-            padding: 8,
-          }}
+          style={{ display: 'none', justifySelf: 'end', gridColumn: 3, background: 'transparent', border: 'none', padding: 8, color: 'inherit' }}
         >
-          <span style={{ display: 'block', width: 22, height: 0.5, background: isSolid ? 'var(--espresso)' : 'rgba(245,240,232,0.9)', marginBottom: 6 }}></span>
-          <span style={{ display: 'block', width: 22, height: 0.5, background: isSolid ? 'var(--espresso)' : 'rgba(245,240,232,0.9)' }}></span>
+          <span style={{ display: 'block', width: 24, height: 1, background: 'currentColor', marginBottom: 7 }}></span>
+          <span style={{ display: 'block', width: 24, height: 1, background: 'currentColor' }}></span>
         </button>
       </div>
-
 
       <style>{`
         @media (max-width: 840px) {
           .desktop-nav { display: none !important; }
           .mobile-burger { display: block !important; }
+          .nav-row { padding-left: 22px !important; padding-right: 22px !important; }
         }
       `}</style>
     </header>
@@ -188,25 +134,24 @@ function Nav({ monogram, onRSVP, solid = false }) {
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Monogram style={monogram} size={26} />
+            <Monogram size={48} />
             <button
-              aria-label="Close"
+              aria-label="Close menu"
               onClick={() => setOpen(false)}
-              style={{ background: 'transparent', border: 'none', fontSize: 24, color: 'var(--espresso)' }}
+              style={{ background: 'transparent', border: 'none', fontSize: 30, lineHeight: 1, color: 'var(--espresso)' }}
             >
               ×
             </button>
           </div>
-          <nav style={{ marginTop: 60, display: 'flex', flexDirection: 'column', gap: 28 }}>
-            {links.map((l, i) => (
+          <nav style={{ marginTop: 52, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 26 }}>
+            {links.map((l) => (
               <a
                 key={l.href}
                 href={l.href}
                 onClick={() => setOpen(false)}
-                className="serif"
-                style={{ fontSize: 32, color: 'var(--espresso)' }}
+                className="serif-italic"
+                style={{ fontSize: 34, color: 'var(--espresso)' }}
               >
-                <span className="micro" style={{ marginRight: 14 }}>{String(i + 1).padStart(2, '0')}</span>
                 {l.label}
               </a>
             ))}
@@ -233,209 +178,80 @@ function Nav({ monogram, onRSVP, solid = false }) {
 }
 
 /* ────────────────────────────────────────────────────────────────
-   UmbriaClock — the hour at the villa, ticking in the hero frame
+   Hero — the palazzo doors, standing open (palazzo/hero.jpg, generated),
+   with the names written across them.
 ─────────────────────────────────────────────────────────────────*/
-function UmbriaClock() {
-  const fmt = useRef(new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Rome', hour: 'numeric', minute: '2-digit', hour12: true }));
-  const now = () => fmt.current.format(new Date()).replace(/\s/g, '').toLowerCase(); // "3:45pm"
-  const [t, setT] = useState(now);
-  useEffect(() => {
-    const id = setInterval(() => setT(now()), 15000);
-    return () => clearInterval(id);
-  }, []);
-  return <span>{t}</span>;
-}
-
-/* ────────────────────────────────────────────────────────────────
-   Hero — full-bleed image-slot with parallax + overlay.
-─────────────────────────────────────────────────────────────────*/
-function Hero({ monogram, heroCrop, italicAccents }) {
+function Hero({ heroCrop }) {
   const imgRef = useRef(null);
   useEffect(() => {
     const onScroll = () => {
       const el = imgRef.current;
       if (!el) return;
-      const y = window.scrollY;
-      el.style.transform = `translate3d(0, ${y * 0.25}px, 0) scale(1.08)`;
+      el.style.transform = `translate3d(0, ${window.scrollY * 0.25}px, 0) scale(1.06)`;
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const heights = {
-    tall: '100vh',
-    standard: '78vh',
-    wide: '64vh',
-  };
+  const heights = { tall: '100vh', standard: '78vh', wide: '64vh' };
   const heightVal = heights[heroCrop] || '100vh';
 
   return (
-    <section id="top" className="hero" style={{ position: 'relative', height: heightVal, minHeight: 560, overflow: 'hidden' }}>
-      <div
-        ref={imgRef}
-        style={{
-          position: 'absolute', inset: '-8% -4% -8% -4%',
-          willChange: 'transform',
-        }}
-      >
-        <image-slot
-          id="hero-photo"
-          shape="rect"
-          src="eros-1735.jpg"
-          placeholder="San Pietro Aquaeortus · golden hour · wide editorial crop"
-          style={{
-            width: '100%',
-            height: '100%',
-            display: 'block',
-          }}
-        ></image-slot>
+    <section id="top" className="hero" style={{ position: 'relative', height: heightVal, minHeight: 600, overflow: 'hidden', background: '#5B4636' }}>
+      <div ref={imgRef} style={{ position: 'absolute', inset: '-6% -3% -6% -3%', willChange: 'transform' }}>
+        <img className="hero-photo" src="palazzo/hero.jpg" alt="Tall wooden doors standing open onto a sunlit stone courtyard" />
       </div>
 
-      {/* Scrim — vertical gradient weighted where text sits + soft center wash */}
+      {/* Scrim: warm shade behind the names so cream ink holds on both wood and stone */}
       <div
         style={{
-          position: 'absolute', inset: 0,
+          position: 'absolute', inset: 0, pointerEvents: 'none',
           background: `
-            linear-gradient(180deg, rgba(20,14,8,0.38) 0%, rgba(20,14,8,0.06) 22%, rgba(20,14,8,0.18) 58%, rgba(20,14,8,0.55) 100%),
-            radial-gradient(70% 45% at 50% 52%, rgba(20,14,8,0.22) 0%, transparent 75%)
+            radial-gradient(75% 38% at 50% 50%, rgba(40,22,10,0.50) 0%, rgba(40,22,10,0.22) 60%, transparent 100%),
+            linear-gradient(180deg, rgba(40,22,10,0.30) 0%, rgba(40,22,10,0.12) 30%, rgba(40,22,10,0.16) 70%, rgba(40,22,10,0.50) 100%)
           `,
-          pointerEvents: 'none',
         }}
       ></div>
 
-      {/* Top hairline frame */}
-      <div style={{
-        position: 'absolute', top: 96, left: 32, right: 32,
-        borderTop: '0.5px solid rgba(245,240,232,0.5)',
-        display: 'flex', justifyContent: 'space-between',
-        padding: '14px 0',
-        color: 'var(--parchment)',
-      }} className="hero-frame-top">
-        <span className="micro" style={{ color: 'rgba(245,240,232,0.85)' }}>N 42° 49′ · E 11° 59′</span>
-        <span className="micro" style={{ color: 'rgba(245,240,232,0.85)' }}><UmbriaClock /> in Umbria</span>
-      </div>
-
-      {/* Center stack */}
-      <div
-        className="hero-text"
-        style={{
-          position: 'absolute', inset: 0,
-          display: 'flex', flexDirection: 'column',
-          alignItems: 'center', justifyContent: 'center',
-          color: 'var(--parchment)',
-          textAlign: 'center',
-          padding: '0 24px',
-        }}
-      >
-        <p className="micro reveal" style={{ color: 'rgba(245,240,232,0.85)', marginBottom: 28 }}>
-          Join us for the wedding of
-        </p>
-        <h1
-          className="serif reveal reveal-delay-1"
-          style={{
-            fontStyle: italicAccents ? 'italic' : 'normal',
-            fontSize: 'clamp(40px, 10.5vw, 148px)',
-            margin: 0,
-            lineHeight: 1.02,
-            fontWeight: 300,
-            letterSpacing: '0.005em',
-            textShadow: '0 2px 32px rgba(20,14,8,0.45)',
-          }}
-        >
-          Samantha
-          <span className="serif" style={{ fontStyle: 'italic', opacity: 0.85, margin: '0 0.18em' }}>&amp;</span>
-          Devin
+      <div className="hero-stack hero-text reveal">
+        <Monogram color="currentColor" />
+        <h1 className="hero-names">
+          <span className="first">Samantha</span>
+          <span className="amp">&amp;</span>
+          <span>Devin</span>
         </h1>
-        <div className="reveal reveal-delay-2" style={{ marginTop: 30, display: 'flex', alignItems: 'center', gap: 18 }}>
-          <span style={{ width: 36, height: 0.5, background: 'rgba(245,240,232,0.6)' }}></span>
-          <span className="small-caps" style={{ color: 'rgba(245,240,232,0.95)', letterSpacing: '0.42em' }}>
-            June 1st – 4th, 2027
-          </span>
-          <span style={{ width: 36, height: 0.5, background: 'rgba(245,240,232,0.6)' }}></span>
-        </div>
-        <p className="micro reveal reveal-delay-2" style={{ marginTop: 14, color: 'rgba(245,240,232,0.7)' }}>
-          MMXXVII
-        </p>
-        <p
-          className="serif-italic reveal reveal-delay-3"
-          style={{
-            marginTop: 22,
-            fontSize: 'clamp(18px, 2vw, 22px)',
-            color: 'rgba(245,240,232,0.95)',
-            fontWeight: 300,
-          }}
-        >
-          San Pietro Aquaeortus · Umbria, Italy
-        </p>
+        <p className="hero-where">Umbria, Italia</p>
+        <p className="hero-when">June 1–4, 2027</p>
       </div>
 
-      {/* Bottom marker */}
-      <div
-        className="hero-text reveal reveal-delay-4"
-        style={{
-          position: 'absolute', bottom: 36, left: 0, right: 0,
-          display: 'flex', justifyContent: 'center',
-          color: 'var(--parchment)',
-        }}
-      >
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
-          <span className="micro" style={{ color: 'rgba(245,240,232,0.8)' }}>Continue</span>
-          <span style={{ width: 0.5, height: 44, background: 'rgba(245,240,232,0.5)' }}></span>
-        </div>
-      </div>
-
-      <style>{`
-        @media (max-width: 640px) {
-          .hero-frame-top { left: 20px; right: 20px; top: 84px; }
-        }
-      `}</style>
+      <p className="hero-tagline hero-text reveal">Together, in Italy.</p>
     </section>
   );
 }
 
 /* ────────────────────────────────────────────────────────────────
-   InvitationNote — short love letter beneath hero
+   InvitationNote — the engraved card beneath the hero
 ─────────────────────────────────────────────────────────────────*/
-function InvitationNote({ italicAccents }) {
+function InvitationNote() {
   const ref = useReveal();
   return (
     <section ref={ref} className="invitation">
-      <div className="container invitation-grid">
-        <div className="invitation-text">
-          <p className="micro reveal" style={{ marginBottom: 28 }}>I · An Invitation</p>
-          <p
-            className={italicAccents ? 'serif-italic reveal reveal-delay-1' : 'serif reveal reveal-delay-1'}
-            style={{
-              fontSize: 'clamp(26px, 3.4vw, 38px)',
-              lineHeight: 1.45,
-              margin: 0,
-              color: 'var(--espresso)',
-              fontWeight: 300,
-              textWrap: 'pretty',
-            }}
-          >
-            Come spend three days with us in the hills of Umbria. Long dinners,
-            good wine, and two people you love promising the rest of their lives
-            to each other.
-          </p>
-          <div className="reveal reveal-delay-2" style={{ marginTop: 56, display: 'inline-flex', alignItems: 'center', gap: 18 }}>
-            <span style={{ width: 32, height: 0.5, background: 'var(--travertine)' }}></span>
-            <span className="small-caps" style={{ color: 'var(--umber)' }}>June 1–4, 2027</span>
-            <span style={{ width: 32, height: 0.5, background: 'var(--travertine)' }}></span>
-          </div>
-        </div>
+      <div className="invite-card reveal">
+        <span className="invite-corner tl" aria-hidden="true"></span>
+        <span className="invite-corner tr" aria-hidden="true"></span>
+        <span className="invite-corner bl" aria-hidden="true"></span>
+        <span className="invite-corner br" aria-hidden="true"></span>
 
-        {/* Michelangelo, The Creation of Adam (detail), 1512 — Sistine ceiling, public domain */}
-        <figure className="detail reveal reveal-delay-2">
-          <div className="detail-frame">
-            <img src="adam-detail.jpg" alt="Adam's face and shoulder, a detail of Michelangelo's Creation of Adam" loading="lazy" />
-          </div>
-          <figcaption>
-            Michelangelo, <em>The Creation of Adam</em> (detail), 1512.<br />
-            Fresco, Sistine Chapel ceiling.
-          </figcaption>
-        </figure>
+        <p className="invite-caps">With our favorite people,</p>
+        <p className="invite-line">in our favorite place.</p>
+        <p className="invite-caps body">
+          Please join us for a few days of celebration<br /> in the Umbrian countryside.
+        </p>
+        <p className="invite-caps date">June 1–4, 2027</p>
+        <a className="invite-link" href="/schedule/">The weekend</a>
+
+        <span className="invite-mark"><Monogram /></span>
       </div>
     </section>
   );

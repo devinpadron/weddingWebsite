@@ -6,6 +6,15 @@
 const { useState: usePageState, useEffect: usePageEffect, useCallback: usePageCallback, createContext, useContext } = React;
 
 const PALETTES = {
+  // Cream paper on taupe stone, wine-brown ink (matches :root in site.css)
+  palazzo: {
+    '--parchment': '#F0E8D9',
+    '--parchment-deep': '#BFAD98',
+    '--espresso': '#43282A',
+    '--travertine': '#A08670',
+    '--umber': '#62463D',
+    '--gold': '#D8C6A6',
+  },
   parchment: {
     '--parchment': '#F5F0E8',
     '--parchment-deep': '#ECE5D6',
@@ -35,7 +44,7 @@ const PALETTES = {
 };
 
 function applyPalette(name) {
-  const p = PALETTES[name] || PALETTES.parchment;
+  const p = PALETTES[name] || PALETTES.palazzo;
   const root = document.documentElement;
   Object.entries(p).forEach(([k, v]) => root.style.setProperty(k, v));
 }

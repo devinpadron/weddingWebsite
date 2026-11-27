@@ -26,7 +26,7 @@ function LinkIndex() {
         </h3>
         <p style={{ marginTop: 14, fontSize: 14, lineHeight: 1.7, color: 'var(--umber)' }}>{c.blurb}</p>
         <span className="small-caps" style={{ display: 'inline-block', marginTop: 26, color: 'var(--espresso)', borderBottom: '0.5px solid var(--travertine)', paddingBottom: 5 }}>
-          {c.rsvp ? 'Reply' : 'Open'} &rarr;
+          {c.rsvp ? 'Reply' : 'Open'}
         </span>
       </>
     );
@@ -42,7 +42,7 @@ function LinkIndex() {
   };
 
   return (
-    <section ref={ref} style={{ padding: '120px 0 130px', background: 'var(--parchment-deep)' }}>
+    <section ref={ref} style={{ padding: '70px 0 130px', background: 'var(--parchment-deep)' }}>
       <div className="container">
         <div style={{ textAlign: 'center', marginBottom: 64 }}>
           <p className="micro reveal" style={{ marginBottom: 22 }}>Explore</p>
