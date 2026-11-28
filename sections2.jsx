@@ -787,7 +787,7 @@ function RSVPModal({ open, onClose }) {
             </div>
           ) : (
             <>
-              <h2 id="reply-title" ref={heading} tabIndex={-1}>Kindly reply</h2>
+              <h2 id="reply-title" className="wedding-display" ref={heading} tabIndex={-1}>Kindly reply</h2>
               <p className="reply-deadline">by January 15, 2027</p>
 
               <form className="reply-form" onSubmit={advance}>
