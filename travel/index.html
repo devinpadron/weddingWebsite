@@ -8,9 +8,10 @@
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://www.samanthaanddevin.com/travel/">
 
+<link rel="icon" type="image/png" href="/palazzo/monogram.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Imperial+Script&display=swap" rel="stylesheet">
 
 <!-- Passcode gate: hide the page before paint if already unlocked (no flash). -->
 <link rel="stylesheet" href="../gate.css">
@@ -22,16 +23,8 @@
   } catch (e) {}
 </script>
 <link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../wedding.css">
 
-<!-- Site-wide tweak defaults (keep in sync with the homepage) -->
-<script>
-  window.__TWEAKS__ = {
-    "palette": "parchment",
-    "monogram": "S & D",
-    "showWatermark": true,
-    "italicAccents": true
-  };
-</script>
 </head>
 <body>
 
@@ -66,7 +59,7 @@
 <script type="text/babel" src="../page.jsx"></script>
 <script type="text/babel">
   ReactDOM.createRoot(document.getElementById('root')).render(
-    <WeddingPage solidNav={true}>
+    <WeddingPage>
       <TravelSection />
     </WeddingPage>
   );

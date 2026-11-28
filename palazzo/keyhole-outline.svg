@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 598">
+  <defs>
+    <filter id="edge"><feGaussianBlur stdDeviation="1"/></filter>
+  </defs>
+  <path fill="white" filter="url(#edge)" d="
+    M 194 4
+    C 100 4 30 73 30 162
+    C 30 215 54 259 93 291
+    L 15 578 L 123 578
+    Q 134 590 150 584
+    Q 172 598 195 595
+    Q 219 597 239 584
+    Q 254 590 270 578
+    L 374 578 L 296 291
+    C 335 260 358 215 358 162
+    C 358 72 286 4 194 4 Z"/>
+</svg>

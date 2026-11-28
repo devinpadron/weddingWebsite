@@ -1,0 +1,533 @@
+/* The invitation artwork and paper palette apply to guest pages. */
+:root {
+  --parchment: #f2e9dc;
+  --parchment-deep: #e7d9c8;
+  --espresso: #392a1e;
+  --umber: #594636;
+  --travertine: #8b725e;
+  --gold: #d8c5aa;
+  --hairline: rgb(74 52 33 / 28%);
+  --hairline-soft: rgb(74 52 33 / 18%);
+  --display-font: 'Cormorant Garamond', Georgia, serif;
+  --script-font: 'Imperial Script', 'Cormorant Garamond', cursive;
+  --page-gutter: clamp(1.25rem, 5vw, 4rem);
+  --nav-height: 4.25rem;
+  --paper: url('palazzo/paper.jpg');
+  scroll-padding-top: calc(var(--nav-height) + 1.25rem);
+}
+
+#page-content {
+  background: var(--paper), var(--parchment);
+  min-height: 100vh;
+}
+
+.wedding-frame {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
+}
+
+.wedding-eyebrow {
+  margin: 0;
+  font: 500 0.875rem/1.45 var(--display-font);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.wedding-display {
+  margin: 0;
+  font: italic 300 clamp(3.1rem, 8.6vw, 7.5rem)/0.92 var(--display-font);
+  letter-spacing: -0.06em;
+  text-wrap: balance;
+}
+
+.wedding-subtitle {
+  margin: 0;
+  font: italic 400 clamp(1.35rem, 3vw, 2rem)/1.15 var(--display-font);
+}
+
+.wedding-intro {
+  padding-top: calc(var(--nav-height) + clamp(1.5rem, 5vw, 4rem));
+  text-align: center;
+}
+
+.wedding-intro .wedding-eyebrow { margin-bottom: 1.15rem; }
+.wedding-intro .wedding-subtitle { margin-top: 1rem; }
+
+.ink-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: italic 500 1.12rem/1.3 var(--display-font);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.23em;
+}
+
+.ink-link:disabled { color: #736355; cursor: default; }
+.ink-link:not(:disabled):hover { color: var(--travertine); }
+.wedding-link-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.65rem 1.75rem; }
+
+.wedding-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+}
+
+.wedding-header[data-solid="true"] {
+  background: rgb(242 233 220 / 95%);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 1px 0 var(--hairline-soft);
+}
+
+.nav-row {
+  min-height: var(--nav-height);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+}
+
+.nav-home { justify-self: start; line-height: 0; }
+.nav-row nav { display: flex; align-items: center; gap: clamp(1rem, 3.25vw, 3rem); }
+.nav-row nav a, .nav-row button {
+  color: inherit;
+  font: 500 1.05rem/1.3 var(--display-font);
+  letter-spacing: 0.05em;
+}
+
+.nav-row nav a[aria-current="page"], .nav-row nav a:hover, .nav-rsvp {
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+  text-decoration-thickness: 1px;
+}
+
+.nav-row button { border: 0; padding: 0.6rem 0; background: transparent; }
+.nav-rsvp { justify-self: end; }
+.nav-row .nav-menu { display: none; }
+.wedding-footer { text-align: center; padding: 2.25rem 0 2.75rem; border-top: 1px solid var(--hairline-soft); }
+.footer-signature { margin: 0 0 0.5rem; font: italic 400 1.85rem/1.1 var(--display-font); }
+.wedding-footer nav { margin-top: 1rem; align-items: baseline; }
+.wedding-footer nav a:hover { text-decoration: underline; }
+
+.home-hero {
+  position: relative;
+  isolation: isolate;
+  max-width: none;
+  padding-top: calc(var(--nav-height) + 1.4rem);
+  text-align: center;
+}
+
+.home-hero::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 2.75rem auto 0 0;
+  width: auto;
+  aspect-ratio: 154 / 364;
+  max-width: 43%;
+  background: url('palazzo/home-grove.jpg') left top / auto 100% no-repeat;
+  mask-image: linear-gradient(90deg, #000 48%, transparent 100%),
+    linear-gradient(to bottom, transparent, #000 12% 91%, transparent);
+  mask-composite: intersect;
+  mix-blend-mode: multiply;
+  opacity: 0.7;
+}
+
+.home-hero h1 {
+  margin: 0.1em 0 0.09em;
+  font: 400 clamp(3.2rem, 10.7vw, 9rem)/0.95 var(--script-font);
+  word-spacing: 0.15em;
+  text-wrap: balance;
+}
+
+.home-entry {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  width: fit-content;
+  margin: 0.75rem auto 0;
+  font: italic 500 1.35rem/1.2 var(--display-font);
+}
+
+.home-entry img {
+  width: clamp(12.5rem, 37vw, 27rem);
+  height: auto;
+  margin-bottom: 0.15rem;
+  mask: url('palazzo/keyhole-outline.svg') center / 100% 100% no-repeat;
+}
+
+.home-weekend { text-align: center; padding-bottom: clamp(1.8rem, 4vw, 3.25rem); }
+.home-weekend h2 {
+  margin: 0;
+  font: italic 300 clamp(6.3rem, 23vw, 18rem)/0.78 var(--display-font);
+  letter-spacing: -0.075em;
+}
+
+.home-weekend-note {
+  max-width: 56rem;
+  margin: 0.65rem auto 0;
+  text-align: right;
+  font: italic 500 clamp(1.1rem, 2.5vw, 1.55rem)/1.2 var(--display-font);
+}
+
+.home-dates {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin: 2rem auto 1.3rem;
+  max-width: 50rem;
+}
+
+.home-dates a { display: grid; gap: 0.25rem; }
+.home-dates a:hover em { text-decoration: underline; }
+.home-dates em { font: italic 500 clamp(1.16rem, 2.8vw, 1.85rem)/1.1 var(--display-font); }
+
+.home-umbria {
+  position: relative;
+  display: grid;
+}
+
+.home-umbria::before, .home-umbria::after {
+  content: '';
+  display: block;
+  background: center / cover no-repeat;
+}
+
+.home-umbria::before {
+  height: min(16.1vw, 14rem);
+  background-image: url('palazzo/umbria-landscape.jpg');
+}
+
+.home-umbria::after {
+  height: min(9.7vw, 8.5rem);
+  background-image: url('palazzo/umbria-terrace.jpg');
+}
+
+.home-umbria-text {
+  position: relative;
+  isolation: isolate;
+  text-align: center;
+  padding: clamp(0.8rem, 2vw, 1.4rem) var(--page-gutter);
+}
+
+.home-umbria-text::before, .home-umbria-text::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  width: 34%;
+  z-index: -1;
+  background: left center / cover no-repeat;
+}
+
+.home-umbria-text::before {
+  left: 0;
+  background-image: url('palazzo/umbria-banner-left.jpg');
+  mask-image: linear-gradient(to right, #000 60%, transparent);
+}
+
+.home-umbria-text::after {
+  right: 0;
+  background-position: right center;
+  background-image: url('palazzo/umbria-banner-right.jpg');
+  mask-image: linear-gradient(to left, #000 60%, transparent);
+}
+
+.home-umbria h2 { margin: 0 0 0.4rem; font: italic 400 clamp(2.25rem, 4.5vw, 4.2rem)/1 var(--display-font); }
+.home-closing { text-align: center; padding-block: clamp(0.9rem, 2.5vw, 1.55rem); }
+.home-closing > .wedding-eyebrow { font-size: 0.8rem; padding-inline: var(--page-gutter); }
+.home-reply { display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: 0.45rem 2rem; margin-bottom: 0.7rem; }
+.home-reply p { margin: 0; font-style: italic; }
+.home-reply p em { font: italic 400 clamp(2rem, 4vw, 3.4rem)/1.05 var(--display-font); }
+
+.schedule-page {
+  position: relative;
+  isolation: isolate;
+  padding-top: calc(var(--nav-height) + clamp(2rem, 6vw, 5rem));
+  padding-bottom: 3.5rem;
+}
+
+.schedule-page::before {
+  content: '';
+  position: absolute;
+  inset: 2.5rem 0 1.75rem auto;
+  width: auto;
+  max-width: 43%;
+  aspect-ratio: 293 / 1329;
+  z-index: -1;
+  background: url('palazzo/schedule-arch.jpg') right top / contain no-repeat;
+  mask-image: linear-gradient(90deg, transparent, #000 60%),
+    linear-gradient(0deg, transparent, #000 9% 93%, transparent);
+  mask-composite: intersect;
+  mix-blend-mode: multiply;
+  opacity: 0.88;
+}
+
+.schedule-intro .wedding-display {
+  margin: 0.15em 0 0.1em;
+  font-size: clamp(4rem, 12.5vw, 10rem);
+  text-wrap: initial;
+}
+
+.schedule-days { margin: clamp(2rem, 6vw, 4.25rem) 0 2.25rem; width: min(65%, 42rem); }
+.schedule-day { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 1rem; margin-bottom: clamp(1.7rem, 5vw, 3.75rem); }
+.schedule-day time { margin-top: 0.55rem; }
+.schedule-day h2, .travel-stages h2 { margin: 0 0 0.4rem; font: 500 clamp(2rem, 4.2vw, 3.4rem)/0.98 var(--display-font); letter-spacing: -0.035em; }
+.schedule-day p { margin: 0.3rem 0; max-width: 31rem; line-height: 1.4; }
+.schedule-attire { font-style: italic; color: var(--umber); }
+.schedule-venue .wedding-link-row { justify-content: flex-start; margin-top: 0.55rem; }
+
+.travel-overview { margin-top: 1.2rem; }
+.travel-map {
+  width: min(calc(100% - clamp(1rem, 4vw, 4rem)), 100rem);
+  height: calc((min(100vw, 72rem) - 2 * var(--page-gutter)) * 609 / 1024);
+  object-fit: cover;
+  object-position: center 34%;
+  margin-inline: auto;
+  mask-image: linear-gradient(0deg, transparent, #000 9% 92%, transparent),
+    linear-gradient(90deg, transparent, #000 5% 95%, transparent);
+  mask-composite: intersect;
+}
+
+.travel-stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; text-align: center; padding-block: 1.5rem 2.6rem; }
+.travel-stages h2 { font-size: clamp(1.9rem, 4vw, 2.85rem); margin: 0.45rem 0 0.6rem; text-wrap: balance; }
+.travel-stages section > p:not(.wedding-eyebrow) { margin: 0 auto 0.4rem; max-width: 22ch; }
+.travel-details { padding-block: 3rem 1.25rem; border-top: 1px solid var(--hairline); }
+.travel-close { display: grid; justify-items: center; gap: 0.75rem; padding-block: 0 2.75rem; }
+
+.stay-page { padding-bottom: 3rem; text-align: center; }
+.stay-envelope {
+  width: min(100%, 42rem);
+  margin: 1rem auto 0;
+  display: grid;
+  grid-template-rows: 24fr auto 36fr;
+  min-height: 29rem;
+  justify-items: center;
+  aspect-ratio: 863 / 850;
+  position: relative;
+  isolation: isolate;
+}
+
+.stay-envelope::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('palazzo/stay-envelope.jpg') center / 100% 100% no-repeat;
+  mask: url('palazzo/envelope-outline.svg') center / 100% 100% no-repeat;
+}
+
+.stay-letter {
+  grid-row: 2;
+  position: relative;
+  isolation: isolate;
+  width: 76%;
+  padding: 0.65rem 0.4rem;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+}
+
+.stay-envelope::after {
+  pointer-events: none;
+  content: '';
+  position: absolute;
+  inset: 24% 14% 35%;
+  z-index: -1;
+  background: url('palazzo/stay-card-grain.jpg') repeat;
+  mask-image: linear-gradient(90deg, transparent, #000 6% 94%, transparent),
+    linear-gradient(0deg, transparent, #000 4% 96%, transparent);
+  mask-composite: intersect;
+}
+
+.stay-letter h2 { margin-bottom: 0.6rem; }
+.stay-letter > p { margin: 0 auto 1rem; max-width: 33ch; font: italic 500 1.25rem/1.25 var(--display-font); }
+.stay-letter label, .stay-letter .letter-input { display: block; width: min(100%, 22rem); margin: 0 auto; }
+.stay-letter button { margin-top: 0.7rem; }
+.stay-status { color: #8c302a; font-size: 1rem; }
+.stay-status:not(:empty) { margin-top: 0.4rem; }
+.stay-help { margin: 1.1rem 0 1.6rem; overflow-wrap: anywhere; }
+.stay-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 39rem); margin: 1.75rem auto 0; border-top: 1px solid var(--hairline); padding-top: 1.15rem; }
+.stay-dates > div { display: grid; gap: 0.2rem; padding-inline: 0.4rem; }
+.stay-dates > div + div { border-left: 1px solid var(--hairline); }
+.stay-result { margin: 2rem auto; width: min(100%, 44rem); border-block: 1px solid var(--hairline); background: rgb(255 252 245 / 36%); text-align: left; padding: clamp(1rem, 5vw, 3rem); overflow-wrap: anywhere; }
+
+.faq-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: clamp(23rem, 47vw, 43rem);
+  padding-block: var(--nav-height) 2rem;
+}
+
+.faq-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 66%;
+  z-index: -1;
+  background: url('palazzo/faq-flower.jpg') right 30% / cover no-repeat;
+  mask-image: linear-gradient(90deg, transparent, #000 65% 95%, transparent), linear-gradient(0deg, transparent, #000 35% 85%, transparent);
+  mask-composite: intersect;
+  mix-blend-mode: multiply;
+}
+
+.faq-hero .wedding-display { font-size: clamp(4.4rem, 12vw, 11rem); text-wrap: initial; }
+.faq-hero .wedding-eyebrow { margin-top: 1.35rem; }
+.faq-guide { max-width: 62rem; padding-bottom: 0.5rem; }
+.faq-footer {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 57% 1fr;
+  align-content: end;
+  row-gap: clamp(2rem, 7vw, 5.5rem);
+  min-height: clamp(13rem, 37vw, 26rem);
+  padding: 2rem var(--page-gutter);
+}
+.faq-footer::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: auto auto 0 0;
+  width: min(54%, 39rem);
+  aspect-ratio: 465 / 330;
+  background: url('palazzo/faq-emboss.jpg') left bottom / contain no-repeat;
+  mask-image: linear-gradient(90deg, #000 72%, transparent),
+    linear-gradient(0deg, #000 80%, transparent);
+  mask-composite: intersect;
+}
+.faq-signoff { grid-column: 2; }
+.faq-signoff p { margin: 0 0 0.4rem; font: italic 400 clamp(2rem, 4.5vw, 3.5rem)/1.1 var(--display-font); }
+.faq-footer-links { grid-column: 1 / -1; justify-self: end; text-align: right; }
+.faq-footer-links nav { display: flex; flex-wrap: wrap; justify-content: end; align-items: baseline; margin-top: 0.75rem; }
+.faq-footer-links nav > * + *::before { content: '·'; display: inline-block; margin-inline: clamp(0.3rem, 1vw, 0.8rem); }
+.faq-footer-links button { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; }
+.faq-footer-links nav > :hover { text-decoration: underline; }
+@media (max-width: 650px) {
+  .faq-footer { padding-bottom: 1rem; grid-template-columns: 53% 1fr; }
+  .faq-footer-links { font-size: 0.95rem; }
+}
+.faq-lede { margin: 0 0 1rem; font: 500 clamp(1.65rem, 3.2vw, 2.35rem)/1.15 var(--display-font); }
+.faq-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem 1.4rem; margin-bottom: 1rem; }
+.faq-tabs button {
+  padding: 0.4rem 0;
+  border: 0;
+  background: none;
+  color: var(--espresso);
+  font: 500 1.05rem/1.2 var(--display-font);
+}
+
+.faq-tabs button[aria-selected="true"] { text-decoration: underline; text-underline-offset: 0.3em; }
+.faq-group { display: grid; grid-template-columns: minmax(8rem, 1fr) 3fr; gap: 1.75rem; border-top: 1px solid var(--hairline); padding: 1rem 0 0.4rem; }
+.faq-group h2 { margin-top: 0.25rem; }
+.faq-group details.qa:first-child { border-top: 0; }
+details.qa > summary { padding-block: 0.8rem; font-style: italic; }
+details.qa > summary::after { content: '+'; flex-shrink: 0; font-style: normal; font-family: 'EB Garamond', Georgia, serif; }
+details.qa[open] > summary::after { content: '−'; }
+details.qa > .answer { padding-bottom: 1rem; }
+details.qa > .answer :is(p, li) { font-size: 1rem; }
+details.qa > .answer a { text-decoration: underline; text-underline-offset: 0.2em; }
+
+.reply-dialog {
+  width: min(calc(100% - 2rem), 68rem);
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 0;
+  color: var(--espresso);
+  background: linear-gradient(rgb(255 253 246 / 38%), rgb(255 253 246 / 38%)), var(--paper);
+}
+
+.reply-dialog::backdrop { background: rgb(73 57 39 / 38%); backdrop-filter: blur(6px); }
+@media (prefers-reduced-motion: no-preference) {
+  .reply-dialog[open] { animation: reply-arrive 360ms cubic-bezier(.2,.75,.25,1); }
+  .reply-dialog[open]::backdrop { animation: reply-dim 240ms ease-out; }
+  @keyframes reply-arrive {
+    from { opacity: 0; transform: translateY(14px) scale(.985); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes reply-dim { from { opacity: 0; } to { opacity: 1; } }
+}
+html:has(.reply-dialog[open]) { overflow: hidden; }
+.reply-layout { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 0.25rem; padding: 0.5rem; }
+.reply-art { background: #544837 url('palazzo/rsvp-flower.jpg') center / cover no-repeat; }
+.reply-paper { min-width: 0; padding: 0.2rem clamp(1.2rem, 4vw, 3rem) 1.25rem; }
+.reply-tools { display: flex; justify-content: flex-end; align-items: baseline; gap: 0.85rem; }
+.reply-tools p { margin: 0; font-style: italic; }
+.reply-close { border: 0; padding: 0 0.3rem; background: transparent; color: inherit; font: 400 2rem/1 var(--display-font); }
+.reply-paper h2 { margin: 0; font: 400 clamp(3.7rem, 8vw, 6rem)/0.95 var(--script-font); }
+.reply-paper h2:focus { outline: none; }
+.reply-deadline { margin: 0.3rem 0 1.25rem; font-style: italic; font-size: 1.12rem; }
+.reply-form { display: grid; gap: 0.9rem; }
+.reply-field { display: block; font-size: 1.15rem; }
+.reply-field small { display: block; margin-top: 0.15rem; font: italic 400 1rem/1.25 'EB Garamond', Georgia, serif; }
+.letter-input {
+  display: block;
+  width: 100%;
+  padding: 0.15rem 0.3rem;
+  border: 0;
+  border-bottom: 1px solid var(--travertine);
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: italic 500 1.2rem/1.3 var(--display-font);
+}
+
+.letter-input::placeholder { color: #75614e; }
+.letter-input:focus-visible { outline: 1px solid currentColor; outline-offset: 2px; }
+textarea.letter-input { resize: vertical; }
+.reply-attendance { display: grid; gap: 0.35rem; margin: 0; padding: 0; border: 0; }
+.reply-attendance legend { margin: 0 0 0.45rem; padding: 0; font: italic 500 1.65rem/1.12 var(--display-font); }
+.reply-attendance label { display: flex; align-items: center; gap: 0.55rem; width: fit-content; font-size: 1.1rem; cursor: pointer; }
+.reply-attendance input { width: 1.15rem; height: 1.15rem; accent-color: var(--espresso); margin: 0.2rem; }
+.reply-actions { display: flex; justify-content: space-between; gap: 1rem; margin-top: 0.35rem; }
+.reply-actions button:last-child { margin-left: auto; }
+.reply-signature { margin: 0.75rem 0 0; font: 400 1.85rem/0.95 var(--script-font); }
+.reply-summary { border-block: 1px solid var(--hairline-soft); padding: 0.75rem 0; overflow-wrap: anywhere; }
+.reply-summary p { margin: 0.15rem 0; }
+.reply-error { margin: 0; color: #8c302a; }
+.reply-success { text-align: center; padding-block: clamp(1.5rem, 6vw, 4rem); }
+.reply-success h2 { margin-top: 1rem; font: italic 400 clamp(2rem, 4vw, 3rem)/1 var(--display-font); }
+
+@media (max-width: 650px) {
+  :root { --nav-height: 3.75rem; }
+  .nav-row { grid-template-columns: 1fr auto auto; gap: 1.4rem; }
+  .nav-row .nav-menu { display: block; }
+  .nav-row nav { display: none; }
+  .nav-row nav[data-open="true"] {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: center;
+    padding: 0 0 1.2rem;
+  }
+
+  .home-hero::before { opacity: 0.48; }
+  .home-hero h1 { font-size: clamp(2.6rem, 13vw, 4.35rem); }
+  .home-dates .wedding-eyebrow { letter-spacing: 0.09em; }
+  .home-weekend-note { text-align: center; }
+  .home-umbria-text::before, .home-umbria-text::after { opacity: 0.46; }
+  .schedule-page::before { width: 60%; max-width: none; aspect-ratio: auto; opacity: 0.33; background-position: right top; background-size: auto 80%; }
+  .schedule-days { width: auto; }
+  .schedule-day { grid-template-columns: minmax(4.8rem, 22%) minmax(0, 1fr); gap: 0.75rem; }
+  .schedule-day time { letter-spacing: 0.1em; }
+  .travel-stages { grid-template-columns: 1fr; gap: 1rem; }
+  .travel-stages section { padding: 0.85rem 0; border-bottom: 1px solid var(--hairline-soft); }
+  .travel-stages section:last-child { border-bottom: 0; }
+  .faq-hero::before { width: 76%; opacity: 0.67; }
+  .faq-group { grid-template-columns: 1fr; gap: 0.35rem; }
+  .reply-layout { grid-template-columns: minmax(0, 1fr); }
+  .reply-art { min-height: 5.5rem; background-position: center 10%; }
+  .reply-tools { margin-inline-end: -0.6rem; }
+}
+
+@media (max-height: 680px) and (max-width: 650px) {
+  .reply-art { min-height: 3.4rem; }
+}
