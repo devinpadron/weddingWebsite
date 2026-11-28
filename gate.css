@@ -37,14 +37,12 @@ html.gate-unlocked #passcode-gate { display: none; }
 
 /* ── Prompt: "Enter password" ── */
 .lock-prompt {
-  background: url("label.png") no-repeat center / contain;
-  width: min(300px, 72vw);
-  height: 52px;
-  margin: 0 auto 30px;
-  padding: 0;
-  text-indent: -9999px;
-  white-space: nowrap;
-  overflow: hidden;
+  width: auto;
+  height: auto;
+  margin: 0;
+  text-indent: 0;
+  background: none;
+  font: 400 1.5rem/1.15 Caveat, cursive;
 }
 
 .text-input-wrap {

@@ -8,6 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://www.samanthaanddevin.com/faq/">
 
+<link rel="icon" type="image/png" href="/palazzo/monogram.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Imperial+Script&display=swap" rel="stylesheet">
@@ -22,52 +23,8 @@
   } catch (e) {}
 </script>
 <link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../wedding.css">
 
-<style>
-  /* Header band — matches the Schedule/Travel pages */
-  .faq-hero {
-    background: var(--parchment-deep);
-    border-bottom: 0.5px solid var(--hairline);
-    padding: 150px 0 96px;
-    text-align: center;
-  }
-  .faq-hero h1 {
-    font-family: 'Cormorant Garamond', serif; font-weight: 300;
-    font-size: clamp(52px, 8vw, 104px); margin: 14px 0 0; line-height: 1.02;
-  }
-  .faq-hero h1 em { font-style: italic; }
-  .faq-hero .sub { margin: 30px auto 0; max-width: 580px; font-size: 16px; line-height: 1.8; color: var(--umber); }
-
-  /* Section tabs (accordion styles live in site.css, shared with the Travel page) */
-  .faq-tabs { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 36px 0 8px; }
-  .faq-tabs button {
-    padding: 12px 22px; background: transparent; color: var(--espresso);
-    border: 0.5px solid var(--hairline); letter-spacing: 0.2em; transition: all 0.2s;
-  }
-  .faq-tabs button[aria-selected="true"] { background: var(--espresso); color: var(--parchment); border-color: var(--espresso); }
-  .faq-section[hidden] { display: none; }
-
-  /* Closing band — matches the Schedule/Travel pages */
-  .faq-close { background: var(--espresso); color: var(--parchment); padding: 110px 0; text-align: center; }
-  .faq-close h2 {
-    font-family: 'Cormorant Garamond', serif; font-weight: 300;
-    font-size: clamp(30px, 4vw, 46px); margin: 0; color: var(--parchment); line-height: 1.15;
-  }
-  .faq-close h2 em { font-style: italic; }
-  .faq-close .sub { margin: 24px auto 0; max-width: 520px; font-size: 15px; line-height: 1.8; color: rgba(245,240,232,0.72); }
-  .faq-close .cta { display: inline-block; margin-top: 36px; background: var(--gold); color: var(--espresso); border: none; padding: 14px 36px; letter-spacing: 0.28em; }
-
-</style>
-
-<!-- Site-wide tweak defaults (keep in sync with the homepage) -->
-<script>
-  window.__TWEAKS__ = {
-    "palette": "palazzo",
-    "monogram": "S & D",
-    "showWatermark": true,
-    "italicAccents": true
-  };
-</script>
 </head>
 <body>
 
@@ -90,116 +47,138 @@
 
 <div id="page-content">
 
-<!-- Shared nav + RSVP modal + watermark (mounted by React below) -->
 <div id="chrome-root"></div>
 
-<div class="faq-hero">
-  <div class="container-narrow">
-    <p class="micro">Guest Guide · June 1–4, 2027 · Umbria, Italy</p>
-    <h1>Everything you&rsquo;ll want to <em>know</em></h1>
-    <p class="sub">
-      Answers to all your burning questions, from how to get to the villa
-      to how to order a coffee. Pick a section below.
-    </p>
-  </div>
-</div>
+<main>
+<header class="faq-hero wedding-frame">
+  <h1 class="wedding-display">A few little<br /> details.</h1>
+  <p class="wedding-eyebrow">Samantha &amp; Devin · Umbria, Italia</p>
+</header>
 
-<div class="container-narrow" style="padding-top: 20px;">
-  <div class="faq-tabs" role="tablist" aria-label="FAQ sections">
-    <button type="button" class="small-caps" role="tab" id="tab-wedding" aria-controls="panel-wedding" aria-selected="true">The Wedding</button>
-    <button type="button" class="small-caps" role="tab" id="tab-italy" aria-controls="panel-italy" aria-selected="false">Italy</button>
-    <button type="button" class="small-caps" role="tab" id="tab-recommendations" aria-controls="panel-recommendations" aria-selected="false">Our Recommendations</button>
+<div class="faq-guide wedding-frame">
+  <p class="faq-lede">Everything to know before we celebrate.</p>
+  <div class="faq-tabs" role="tablist" aria-label="Guest guide">
+    <button type="button" role="tab" id="tab-wedding" aria-controls="panel-wedding" aria-selected="true">The wedding</button>
+    <button type="button" role="tab" id="tab-italy" aria-controls="panel-italy" aria-selected="false" tabindex="-1">Italy</button>
+    <button type="button" role="tab" id="tab-recommendations" aria-controls="panel-recommendations" aria-selected="false" tabindex="-1">Our recommendations</button>
   </div>
 
-  <!-- ══ THE WEDDING ══ -->
-  <section class="faq-section" id="panel-wedding" role="tabpanel" aria-labelledby="tab-wedding">
-    <h2>The wedding</h2>
-    <p class="lede">Dates, where you&rsquo;re staying, and what to wear. Getting here is on the <a class="phrase" href="/travel/">Travel page</a>.</p>
-
-    <details class="qa">
-      <summary>When should I arrive?<span class="plus">+</span></summary>
-      <div class="answer">
-        <p>Please be on site by <strong>Tuesday, June 1st</strong>. If you can, arrive a day or two earlier to acclimate and shake off the flight, so you&rsquo;re not tired for the week.</p>
+  <div id="panel-wedding" role="tabpanel" aria-labelledby="tab-wedding">
+    <section class="faq-group">
+      <h2 class="wedding-eyebrow">The celebration</h2>
+      <div>
+        <details class="qa" open>
+          <summary>When are we celebrating?</summary>
+          <div class="answer">
+            <p>Join us June 1–4, 2027. The wedding is on June 2. Please be on site by <strong>Tuesday, June 1st</strong>. If you can, arrive a day or two earlier to acclimate and shake off the flight, so you&rsquo;re not tired for the week.</p>
+          </div>
+        </details>
+        <details class="qa" open>
+          <summary>What should I wear to the welcome party?</summary>
+          <div class="answer">
+            <p>Italian summer whites. White cocktail attire, light fabrics and linens.</p>
+          </div>
+        </details>
+        <details class="qa" open>
+          <summary>What should I pack for the pool?</summary>
+          <div class="answer">
+            <p>Bring a swimsuit and a cover-up for Thursday, June 3.</p>
+          </div>
+        </details>
+        <details class="qa" id="wedding-attire">
+          <summary>What&rsquo;s the dress code?</summary>
+          <div class="answer">
+            <ul>
+              <li><strong>Welcome party, Tuesday, June 1st.</strong> Italian summer whites. Cocktail attire: chic white cocktail dresses, matching sets, white button-downs, light fabrics and linens.</li>
+              <li><strong>The wedding, Wednesday, June 2nd.</strong> Black tie. Women: colorful dresses.</li>
+              <li><strong>Rest &amp; recovery, Thursday, June 3rd.</strong> Poolside chic. Come ready for an afternoon by the pool with some summer Italian style.</li>
+              <li><strong>Goodbye breakfast, Friday, June 4th.</strong> Casual.</li>
+            </ul>
+            <p>Much of the week is on stone, grass and garden paths, so <strong>stilettos are a struggle</strong>. Block heels or flats will serve you far better. Outfit mood boards to come.</p>
+          </div>
+        </details>
+        <details class="qa">
+          <summary>Can I bring a plus one?</summary>
+          <div class="answer">
+            <p>Unfortunately, due to limited availability and our current guest count, invites are limited to those listed on the invite and we cannot accommodate more guests.</p>
+          </div>
+        </details>
+        <details class="qa">
+          <summary>Can I take photos during the ceremony?</summary>
+          <div class="answer">
+            <p>We&rsquo;re having an <strong>unplugged ceremony</strong>. Please keep phones and cameras put away during the ceremony.</p>
+          </div>
+        </details>
+        <details class="qa" id="wedding-packing">
+          <summary>What should I pack for the wedding?</summary>
+          <div class="answer">
+            <ul>
+              <li>An outfit for each event (see the dress code above).</li>
+              <li>A <strong>light wrap or jacket</strong> for the evenings; it cools off after dark.</li>
+              <li>Shoes that work on stone and grass, and something to change into for dancing.</li>
+              <li>A swimsuit and a cover-up for the pool on Thursday, June 3rd.</li>
+              <li>Sunglasses, sunscreen and a hat for the daytime.</li>
+            </ul>
+          </div>
+        </details>
+        <details class="qa">
+          <summary>What will the weather be like?</summary>
+          <div class="answer">
+            <p>Early June in Umbria is usually <strong>sunny and hot</strong>, with cooler evenings once the sun drops behind the hills. The occasional afternoon shower is possible.</p>
+          </div>
+        </details>
       </div>
-    </details>
-
-    <details class="qa">
-      <summary>Can I bring a plus one?<span class="plus">+</span></summary>
-      <div class="answer">
-        <p>Unfortunately, due to limited availability and our current guest count, invites are limited to those listed on the invite and we cannot accommodate more guests.</p>
+    </section>
+    <section class="faq-group">
+      <h2 class="wedding-eyebrow">Travel &amp; stay</h2>
+      <div>
+        <details class="qa" open>
+          <summary>How do I find out where I’m staying?</summary>
+          <div class="answer">
+            <p>Go to the <a class="phrase" href="/stay/">Stay page</a> and enter the <strong>code from your invitation</strong>. It shows your room at the villa and who you&rsquo;re sharing with, or our recommended hotel nearby if you&rsquo;re staying off site.</p>
+          </div>
+        </details>
+        <details class="qa" open>
+          <summary>How do I get there?</summary>
+          <div class="answer">
+            <p>Fly into Rome, take the train to Fabro-Ficulle, then take a pre-booked taxi. <a class="ink-link" href="/travel/">Explore travel</a></p>
+          </div>
+        </details>
+        <details class="qa">
+          <summary>I&rsquo;m staying at Fonteverde. How do I get there?</summary>
+          <div class="answer">
+            <p>Follow the same steps as everyone else as far as <strong>Fabro-Ficulle</strong> station (they&rsquo;re on the <a class="phrase" href="/travel/">Travel page</a>). From there, Fonteverde (Localit&agrave; Terme 1, San Casciano dei Bagni) is roughly a 20 to 30 minute drive, so book a taxi in advance or pick up a rental car at the airport.</p>
+          </div>
+        </details>
+        <details class="qa">
+          <summary>Can I arrive early or stay on afterwards?</summary>
+          <div class="answer">
+            <p>Please do. Umbria and neighbouring Tuscany are worth a longer visit. Rooms at the villa are for the wedding nights only (Tuesday, June 1st to Friday, June 4th), so for extra nights look at Orvieto, Fonteverde in San Casciano dei Bagni, or the towns nearby.</p>
+          </div>
+        </details>
       </div>
-    </details>
-
-    <details class="qa">
-      <summary>How do I find my accommodation?<span class="plus">+</span></summary>
-      <div class="answer">
-        <p>Go to the <a class="phrase" href="/stay/">Stay page</a> and enter the <strong>code from your invitation</strong>. It shows your room at the villa and who you&rsquo;re sharing with, or our recommended hotel nearby if you&rsquo;re staying off site.</p>
+    </section>
+    <section class="faq-group">
+      <h2 class="wedding-eyebrow">Your reply</h2>
+      <div>
+        <details class="qa">
+          <summary>How do I RSVP?</summary>
+          <div class="answer">
+            <p>Please reply by January 15, 2027, with the names listed on your invitation.</p>
+          </div>
+        </details>
+        <button type="button" class="ink-link" data-reply>Find your invitation</button>
       </div>
-    </details>
-
-    <details class="qa">
-      <summary>I&rsquo;m staying at Fonteverde. How do I get there?<span class="plus">+</span></summary>
-      <div class="answer">
-        <p>Follow the same steps as everyone else as far as <strong>Fabro-Ficulle</strong> station (they&rsquo;re on the <a class="phrase" href="/travel/">Travel page</a>). From there, Fonteverde (Localit&agrave; Terme 1, San Casciano dei Bagni) is roughly a 20 to 30 minute drive, so book a taxi in advance or pick up a rental car at the airport.</p>
-      </div>
-    </details>
-
-    <details class="qa">
-      <summary>Can I arrive early or stay on afterwards?<span class="plus">+</span></summary>
-      <div class="answer">
-        <p>Please do. Umbria and neighbouring Tuscany are worth a longer visit. Rooms at the villa are for the wedding nights only (Tuesday, June 1st to Friday, June 4th), so for extra nights look at Orvieto, Fonteverde in San Casciano dei Bagni, or the towns nearby.</p>
-      </div>
-    </details>
-
-    <details class="qa">
-      <summary>What&rsquo;s the dress code?<span class="plus">+</span></summary>
-      <div class="answer">
-        <ul>
-          <li><strong>Welcome party, Tuesday, June 1st.</strong> Italian summer whites. Cocktail attire: chic white cocktail dresses, matching sets, white button-downs, light fabrics and linens.</li>
-          <li><strong>The wedding, Wednesday, June 2nd.</strong> Black tie. Women: colorful dresses.</li>
-          <li><strong>Rest &amp; recovery, Thursday, June 3rd.</strong> Poolside chic. Come ready for an afternoon by the pool with some summer Italian style.</li>
-          <li><strong>Goodbye breakfast, Friday, June 4th.</strong> Casual.</li>
-        </ul>
-        <p>Much of the week is on stone, grass and garden paths, so <strong>stilettos are a struggle</strong>. Block heels or flats will serve you far better. Outfit mood boards to come.</p>
-      </div>
-    </details>
-
-    <details class="qa">
-      <summary>What should I pack for the wedding?<span class="plus">+</span></summary>
-      <div class="answer">
-        <ul>
-          <li>An outfit for each event (see the dress code above).</li>
-          <li>A <strong>light wrap or jacket</strong> for the evenings; it cools off after dark.</li>
-          <li>Shoes that work on stone and grass, and something to change into for dancing.</li>
-          <li>A swimsuit and a cover-up for the pool on Thursday, June 3rd.</li>
-          <li>Sunglasses, sunscreen and a hat for the daytime.</li>
-        </ul>
-      </div>
-    </details>
-
-    <details class="qa">
-      <summary>What will the weather be like?<span class="plus">+</span></summary>
-      <div class="answer">
-        <p>Early June in Umbria is usually <strong>sunny and hot</strong>, with cooler evenings once the sun drops behind the hills. The occasional afternoon shower is possible.</p>
-      </div>
-    </details>
-
-
-    <details class="qa">
-      <summary>Can I take photos during the ceremony?<span class="plus">+</span></summary>
-      <div class="answer">
-        <p>We&rsquo;re having an <strong>unplugged ceremony</strong>. Please keep phones and cameras put away during the ceremony.</p>
-      </div>
-    </details>
-  </section>
+    </section>
+  </div>
 
   <!-- ══ ITALY ══ -->
-  <section class="faq-section" id="panel-italy" role="tabpanel" aria-labelledby="tab-italy" hidden>
+  <section class="faq-section" id="panel-italy" hidden role="tabpanel" aria-labelledby="tab-italy">
     <h2>Italy</h2>
     <p class="lede">Trains, driving, money, water, coffee, and a few customs worth knowing. None of this is a test; Italians are warm and forgiving of visitors.</p>
 
     <details class="qa">
-      <summary>What should I pack for my trip?<span class="plus">+</span></summary>
+      <summary>What should I pack for my trip?</summary>
       <div class="answer">
         <ul>
           <li>A <strong>Type F/L plug adapter</strong>, and a proper voltage converter for any hair tools (see plugs below).</li>
@@ -213,7 +192,7 @@
     </details>
 
     <details class="qa">
-      <summary>How do trains work in Italy?<span class="plus">+</span></summary>
+      <summary>How do trains work in Italy?</summary>
       <div class="answer">
         <p><strong>Types of train.</strong> <span class="phrase">Frecciarossa</span> and <span class="phrase">Frecciargento</span> are Trenitalia&rsquo;s high-speed trains between big cities, and <span class="phrase">Italo</span> is a private company running similar ones. <span class="phrase">Intercity</span> trains are slower and cheaper. <span class="phrase">Regionale</span> and <span class="phrase">Regionale Veloce</span> are the local trains, and these are the ones that stop at Fabro-Ficulle.</p>
         <p><strong>Buying tickets.</strong> Use <span class="phrase">trenitalia.com</span> or the Trenitalia app, or the machines at any station (they have an English option). Italo sells its own tickets at <span class="phrase">italotreno.com</span>. High-speed tickets come with a reserved seat and get cheaper the earlier you book. Regional tickets are a fixed price, so you can buy them the same day.</p>
@@ -224,7 +203,7 @@
     </details>
 
     <details class="qa">
-      <summary>Anything I should know about driving?<span class="plus">+</span></summary>
+      <summary>Anything I should know about driving?</summary>
       <div class="answer">
         <p><strong>Be careful in historic town centres.</strong> The roads are tight and parking is scarce. Park outside the old town and walk in.</p>
         <p>Many centres are also <span class="phrase">ZTL</span> zones (limited traffic). There&rsquo;s no barrier, just a camera that reads your plate, and the fine arrives through your rental company months later. If you see a red-circle ZTL sign, don&rsquo;t drive past it.</p>
@@ -233,7 +212,7 @@
     </details>
 
     <details class="qa">
-      <summary>Cash or card, and what currency?<span class="plus">+</span></summary>
+      <summary>Cash or card, and what currency?</summary>
       <div class="answer">
         <p>Italy uses the <strong>euro (&euro;)</strong>. Right now, 1 US dollar is about <strong id="usd-eur">&euro;0.90</strong>. Cards (including contactless and phone payments) are widely accepted in cities and most restaurants, but <strong>carry some cash</strong> for small caf&eacute;s, markets, taxis and rural spots. Withdraw euros from a bank ATM (a <span class="phrase">bancomat</span>) rather than the airport exchange desks for a better rate, and always choose to be charged <strong>in euros</strong>, not dollars, to avoid a poor conversion.</p>
         <p><strong>Avoid the scammy exchange shops</strong> and anyone offering to exchange your money for cash. They will rip you off.</p>
@@ -241,28 +220,28 @@
     </details>
 
     <details class="qa">
-      <summary>Do I need to tip?<span class="plus">+</span></summary>
+      <summary>Do I need to tip?</summary>
       <div class="answer">
         <p>Tipping in Italy is <strong>modest and optional</strong>, nothing like the expectation in the US. Restaurants often add a small per-person <span class="phrase">coperto</span> (cover charge) and sometimes <span class="phrase">servizio</span> (service); check the bill. For coffee at the bar, locals may leave small change. There&rsquo;s no need to tip 15–20%.</p>
       </div>
     </details>
 
     <details class="qa">
-      <summary>Will my phone work? What about data?<span class="plus">+</span></summary>
+      <summary>Will my phone work? What about data?</summary>
       <div class="answer">
         <p>Most modern phones work on Italian networks. Check your carrier&rsquo;s roaming rates before you travel, as they can add up. A cheaper option is an <strong>eSIM</strong> (Airalo, Holafly and similar) you can install before you land, or a local <strong>SIM</strong> (TIM, Vodafone, WindTre) from a shop in Rome. Coverage is generally good, though it can thin out in the deep countryside.</p>
       </div>
     </details>
 
     <details class="qa">
-      <summary>What are the plugs and voltage?<span class="plus">+</span></summary>
+      <summary>What are the plugs and voltage?</summary>
       <div class="answer">
         <p>Italy runs on <strong>230V</strong> and uses <strong>Type F and Type L</strong> sockets, so bring a European adapter. Phone and laptop chargers handle 230V automatically. <strong>Hair dryers, straighteners and curling irons are the problem.</strong> Most US ones are single-voltage and can blow (and blow the fuse) without a proper voltage converter, not just a plug adapter. Either bring a converter rated for heat tools, buy a dual-voltage tool, or borrow the hair dryer in your room.</p>
       </div>
     </details>
 
     <details class="qa">
-      <summary>What about water?<span class="plus">+</span></summary>
+      <summary>What about water?</summary>
       <div class="answer">
         <p>Tap water is <strong>safe to drink</strong>, and public fountains in towns are free and clean. For bottled water we like <strong>Acqua Panna</strong>, <strong>Volvic</strong>, <strong>Levissima</strong> and <strong>Sant&rsquo;Anna</strong>.</p>
         <p>In restaurants, you&rsquo;ll be asked still or sparkling (<span class="phrase">naturale</span> or <span class="phrase">frizzante</span>); it&rsquo;s bottled and <strong>you&rsquo;ll be charged for it</strong>. Ice isn&rsquo;t commonplace either, so if you want it in your drink you&rsquo;ll need to ask.</p>
@@ -270,7 +249,7 @@
     </details>
 
     <details class="qa">
-      <summary>What if I need a pharmacy?<span class="plus">+</span></summary>
+      <summary>What if I need a pharmacy?</summary>
       <div class="answer">
         <p>Pharmacies (<span class="phrase">farmacia</span>, marked by a green cross) are everywhere, and pharmacists can advise on minor ailments. Bring any prescription medication in its original packaging.</p>
         <p>For everything else, <strong>buy it in Italy</strong>. Italian pharmacies carry excellent health care and skincare, and Samantha prefers the Italian brands over the American ones. Pack light and shop here.</p>
@@ -278,7 +257,7 @@
     </details>
 
     <details class="qa">
-      <summary>Where should I shop for food?<span class="plus">+</span></summary>
+      <summary>Where should I shop for food?</summary>
       <div class="answer">
         <p>Go to <strong>Conad</strong> or <strong>Esselunga</strong>, the big supermarkets, and to the <strong>local markets</strong> whenever you can; the produce, cheese and bread are the point of being here. Skip the small corner minimarkets: the prices are higher and the quality is lower.</p>
         <p>At markets and shops, look for the authentic store owners and local <strong>Italian</strong> businesses.</p>
@@ -286,14 +265,14 @@
     </details>
 
     <details class="qa">
-      <summary>Do I need a visa?<span class="plus">+</span></summary>
+      <summary>Do I need a visa?</summary>
       <div class="answer">
         <p>No. US citizens can visit Italy for up to <strong>90 days</strong> without one.</p>
       </div>
     </details>
 
     <details class="qa">
-      <summary>How do I order coffee like a local?<span class="plus">+</span></summary>
+      <summary>How do I order coffee like a local?</summary>
       <div class="answer">
         <p>A <span class="phrase">caffè</span> means an espresso: small, strong, and usually drunk standing at the bar in a few sips.</p>
         <ul>
@@ -306,7 +285,7 @@
     </details>
 
     <details class="qa">
-      <summary>How do I beat jet lag?<span class="plus">+</span></summary>
+      <summary>How do I beat jet lag?</summary>
       <div class="answer">
         <p>Try as hard as possible to <strong>sleep on the flight</strong>. When you land, <strong>do not take a nap</strong>; push through until the time you&rsquo;d usually go to bed. This helps avoid jet lag for the rest of the trip. Try to schedule a full rest day for the day after you arrive, since you&rsquo;ll be very tired.</p>
         <p>Travelling back, do the opposite: stay up through the flight and don&rsquo;t nap until it&rsquo;s bedtime at home.</p>
@@ -314,14 +293,14 @@
     </details>
 
     <details class="qa">
-      <summary>What is aperitivo?<span class="plus">+</span></summary>
+      <summary>What is aperitivo?</summary>
       <div class="answer">
         <p>Make time for it. <span class="phrase">Aperitivo</span> is the Italian tradition of a pre-dinner drink, usually between <strong>6:00pm and 8:00pm</strong>, with a few snacks on the house: olives, chips, little sandwiches. Order a spritz, a glass of wine, or a Negroni, find a seat outside, and watch the town go by. It&rsquo;s time to sit and enjoy where you are. Don&rsquo;t fill up; dinner is still coming.</p>
       </div>
     </details>
 
     <details class="qa">
-      <summary>When do Italians eat, and when is everything closed?<span class="plus">+</span></summary>
+      <summary>When do Italians eat, and when is everything closed?</summary>
       <div class="answer">
         <ul>
           <li><strong>Lunch</strong> is usually 1:00–3:00pm. <strong>Dinner</strong> rarely starts before 8:00pm, and kitchens in smaller towns often don&rsquo;t open until then.</li>
@@ -331,7 +310,7 @@
     </details>
 
     <details class="qa">
-      <summary>Anything I should know about dining out?<span class="plus">+</span></summary>
+      <summary>Anything I should know about dining out?</summary>
       <div class="answer">
         <ul>
           <li>The bill won&rsquo;t come until you <strong>ask for it</strong> (<span class="phrase">il conto, per favore</span>). Lingering is expected, not rushed.</li>
@@ -342,14 +321,14 @@
     </details>
 
     <details class="qa">
-      <summary>How should I dress for churches and towns?<span class="plus">+</span></summary>
+      <summary>How should I dress for churches and towns?</summary>
       <div class="answer">
         <p>To enter churches, <strong>shoulders and knees should be covered</strong>, so carry a light scarf or wrap. Beyond that, smart-casual serves you well almost everywhere, and beachwear stays at the pool.</p>
       </div>
     </details>
 
     <details class="qa">
-      <summary>A few useful phrases?<span class="plus">+</span></summary>
+      <summary>A few useful phrases?</summary>
       <div class="answer">
         <ul>
           <li><span class="phrase">Buongiorno</span>: good morning / hello (until afternoon)</li>
@@ -365,7 +344,7 @@
     </details>
 
     <details class="qa">
-      <summary>Any etiquette I shouldn&rsquo;t miss?<span class="plus">+</span></summary>
+      <summary>Any etiquette I shouldn&rsquo;t miss?</summary>
       <div class="answer">
         <ul>
           <li>Greetings matter: <span class="phrase">buongiorno</span> on arrival and <span class="phrase">arrivederci</span> on leaving. Among friends, a light kiss on both cheeks is common.</li>
@@ -377,26 +356,26 @@
   </section>
 
   <!-- ══ OUR RECOMMENDATIONS ══ -->
-  <section class="faq-section" id="panel-recommendations" role="tabpanel" aria-labelledby="tab-recommendations" hidden>
+  <section class="faq-section" id="panel-recommendations" hidden role="tabpanel" aria-labelledby="tab-recommendations">
     <h2>Our recommendations</h2>
     <p class="lede">Florence is very special to us, and we recommend visiting it at least once. If you&rsquo;re adding it to the trip, here are our picks.</p>
 
     <details class="qa">
-      <summary>What should I see?<span class="plus">+</span></summary>
+      <summary>What should I see?</summary>
       <div class="answer">
         <p>Our recommendations are coming soon.</p>
       </div>
     </details>
 
     <details class="qa">
-      <summary>Where should I eat?<span class="plus">+</span></summary>
+      <summary>Where should I eat?</summary>
       <div class="answer">
         <p>Our recommendations are coming soon.</p>
       </div>
     </details>
 
     <details class="qa">
-      <summary>What&rsquo;s fun to do?<span class="plus">+</span></summary>
+      <summary>What&rsquo;s fun to do?</summary>
       <div class="answer">
         <p>Our recommendations are coming soon.</p>
       </div>
@@ -404,34 +383,66 @@
   </section>
 </div>
 
-<div class="faq-close">
-  <div class="container-narrow">
-    <p class="micro" style="color: rgba(245,240,232,0.6); margin-bottom: 22px;">Ready to reply?</p>
-    <h2>Kindly RSVP by <em>January 15th</em></h2>
-    <p class="sub">Let us know who&rsquo;s coming, and anything we should know about what you eat.</p>
-    <button type="button" class="cta small-caps" onclick="window.dispatchEvent(new Event('open-rsvp'))">RSVP &rarr;</button>
-  </div>
-</div>
+</main>
 
-<!-- Shared footer (mounted by React below) -->
-<div id="footer-root"></div>
+<footer id="with-love" class="faq-footer">
+  <div class="faq-signoff">
+    <p>With love,</p>
+    <span class="wedding-eyebrow">Samantha &amp; Devin</span>
+  </div>
+  <div class="faq-footer-links">
+    <p class="wedding-eyebrow">June 1–4, 2027</p>
+    <nav aria-label="Wedding footer">
+      <a href="/">Home</a>
+      <a href="/schedule/">Schedule</a>
+      <a href="/travel/">Travel</a>
+      <a href="/stay/">Stay</a>
+      <button type="button" data-reply>RSVP</button>
+    </nav>
+  </div>
+</footer>
 
 </div>
 
 <script src="../gate.js" defer></script>
 <script>
-  // Section tabs: one section visible at a time.
   (() => {
     const tabs = Array.from(document.querySelectorAll('.faq-tabs [role="tab"]'));
-    const show = (tab) => tabs.forEach((t) => {
-      const on = t === tab;
-      t.setAttribute('aria-selected', on ? 'true' : 'false');
-      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    const show = (tab) => tabs.forEach((item) => {
+      const active = item === tab;
+      item.setAttribute('aria-selected', String(active));
+      item.tabIndex = active ? 0 : -1;
+      document.getElementById(item.getAttribute('aria-controls')).hidden = !active;
     });
-    tabs.forEach((t) => t.addEventListener('click', () => show(t)));
-    // Deep links: /faq/#italy or /faq/#recommendations
-    const want = document.getElementById('tab-' + location.hash.slice(1));
-    if (want) show(want);
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => show(tab));
+      tab.addEventListener('keydown', (event) => {
+        const indexes = {
+          ArrowLeft: (index + tabs.length - 1) % tabs.length,
+          ArrowRight: (index + 1) % tabs.length,
+          Home: 0,
+          End: tabs.length - 1,
+        };
+        if (!(event.key in indexes)) return;
+        event.preventDefault();
+        const next = tabs[indexes[event.key]];
+        show(next);
+        next.focus();
+      });
+    });
+    const hash = location.hash.slice(1);
+    const targetTab = tabs.find((tab) => tab.id === 'tab-' + hash);
+    if (targetTab) show(targetTab);
+    const question = document.getElementById(hash);
+    if (question instanceof HTMLDetailsElement) {
+      question.open = true;
+      if (!document.documentElement.classList.contains('gate-unlocked')) {
+        document.addEventListener('gate:unlocked', () => question.scrollIntoView(), { once: true });
+      }
+    }
+    document.querySelectorAll('[data-reply]').forEach((button) => {
+      button.addEventListener('click', () => window.dispatchEvent(new Event('open-rsvp')));
+    });
   })();
 </script>
 <script>
@@ -452,29 +463,19 @@
 <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
 <script type="text/babel" src="../sections.jsx"></script>
 <script type="text/babel" src="../sections2.jsx"></script>
+<script type="text/babel" src="../page.jsx"></script>
 <script type="text/babel">
   function FAQChrome() {
-    const t = window.__TWEAKS__ || {};
-    const [rsvpOpen, setRsvpOpen] = React.useState(false);
-    React.useEffect(() => {
-      try {
-        if (new URLSearchParams(location.search).get("rsvp") === "1" || location.hash === "#rsvp") setRsvpOpen(true);
-      } catch (e) {}
-      const openIt = () => setRsvpOpen(true);
-      window.addEventListener("open-rsvp", openIt);
-      return () => window.removeEventListener("open-rsvp", openIt);
-    }, []);
+    const [rsvpOpen, setRsvpOpen] = useRSVPOpen();
+    const openRSVP = () => setRsvpOpen(true);
     return (
       <>
-        <Nav monogram={t.monogram} onRSVP={() => setRsvpOpen(true)} solid={true} />
-        <MonogramWatermark show={t.showWatermark} monogram={t.monogram} />
+        <Nav onRSVP={openRSVP} />
         <RSVPModal open={rsvpOpen} onClose={() => setRsvpOpen(false)} />
       </>
     );
   }
-  const tw = window.__TWEAKS__ || {};
-  ReactDOM.createRoot(document.getElementById("chrome-root")).render(<FAQChrome />);
-  ReactDOM.createRoot(document.getElementById("footer-root")).render(<Footer monogram={tw.monogram} />);
+  ReactDOM.createRoot(document.getElementById('chrome-root')).render(<FAQChrome />);
 </script>
 </body>
 </html>

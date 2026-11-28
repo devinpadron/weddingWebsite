@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="icon" type="image/png" href="/palazzo/monogram.png">
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Samantha &amp; Devin · Save the Date</title>
@@ -62,7 +63,7 @@
       animation:riseIn 1.1s .05s cubic-bezier(.4,0,.2,1) forwards;
     }
     @keyframes riseIn { to { opacity:1; transform:translateY(0); } }
-    .hw-image { width:100%; max-width:460px; display:block; }
+    .hw-image { width:100%; max-width:460px; max-height:calc(100dvh - 11rem); object-fit:contain; display:block; }
 
     #grandparent-img { transition: opacity 0.85s ease; }
     #grandparent-img.fading { opacity: 0; }

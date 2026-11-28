@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 863 850" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="edge" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset=".96" stop-color="white"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soften"><feGaussianBlur stdDeviation=".75"/></filter>
+  </defs>
+  <path fill="url(#edge)" filter="url(#soften)" d="
+    M 86 172 L 156 172 L 401 17 Q 430 -1 457 16 L 696 172
+    H 774 V 228 C 800 250 823 278 825 331 Q 826 348 821 359
+    L 824 815 Q 826 842 804 843 H 50 Q 27 842 30 815
+    L 30 358 Q 23 349 26 330 C 29 293 44 266 62 251
+    L 86 228 Z"/>
+</svg>
