@@ -54,10 +54,25 @@ function Nav({ onRSVP }) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  // While the full-screen mobile menu is open, stop the page behind it from scrolling.
+  useEffect(() => {
+    if (!open) return;
+    const root = document.documentElement;
+    const previous = root.style.overflow;
+    root.style.overflow = 'hidden';
+    const closeOnDesktop = () => { if (window.innerWidth > 650) setOpen(false); };
+    window.addEventListener('resize', closeOnDesktop);
+    return () => {
+      root.style.overflow = previous;
+      window.removeEventListener('resize', closeOnDesktop);
+    };
+  }, [open]);
+
   return (
     <header
       className="wedding-header"
       data-solid={scrolled || open}
+      data-menu-open={open}
       onKeyDown={(event) => {
         if (event.key === 'Escape' && open) {
           setOpen(false);

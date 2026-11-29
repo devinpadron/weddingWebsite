@@ -41,6 +41,7 @@ button { font-family: inherit; cursor: pointer; }
 }
 .small-caps {
   font-family: 'Cormorant Garamond', serif;
+  font-variant-numeric: lining-nums; /* old-style figures look tiny next to capitals */
   font-size: 13px;
   letter-spacing: 0.22em;
   text-transform: uppercase;

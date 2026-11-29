@@ -9,7 +9,7 @@ function ScheduleSection() {
       title: 'Benvenuti',
       subtitle: 'Arrival & welcome party in La Piazza',
       note: 'Drop your bags, get settled, and meet us for drinks, food, and an evening together.',
-      time: 'Villa check-in from 2 to 7 PM',
+      time: 'Villa check-in from 2 to 5 PM',
       attire: 'Italian summer whites. Think white cocktail dresses, matching sets, white button-downs, light fabrics and linens.',
     },
     {
@@ -27,7 +27,7 @@ function ScheduleSection() {
     {
       date: '2027-06-04',
       title: 'Arrivederci',
-      subtitle: 'Goodbye breakfast for guests staying on the property',
+      subtitle: 'Goodbye breakfast, for guests staying on site at SPAO only',
       time: 'Check-out by 11 AM',
       attire: 'Casual.',
     },
@@ -67,20 +67,6 @@ function ScheduleSection() {
   );
 }
 
-/* Shared by the Travel page; the FAQ carries the same words in plain HTML. */
-function FonteverdeDirections() {
-  const p = { margin: 0, fontSize: 15, lineHeight: 1.8, color: 'var(--umber)' };
-  return (
-    <>
-      <p style={p}>
-        Follow the same steps as everyone else as far as <strong style={{ fontWeight: 500, color: 'var(--espresso)' }}>Fabro-Ficulle</strong> station.
-        From there, Fonteverde (Località Terme 1, San Casciano dei Bagni) is roughly a 20 to 30 minute drive, so book a taxi in advance
-        or pick up a rental car at the airport.
-      </p>
-    </>
-  );
-}
-
 /* ────────────────────────────────────────────────────────────────
    TravelSection — how to reach the villa
 ─────────────────────────────────────────────────────────────────*/
@@ -93,33 +79,62 @@ const AIRPORT = 'Rome Fiumicino Airport (FCO)';
 function TravelSection() {
   const ref = useReveal();
   const [from, setFrom] = useState2('Rome');
+  const [stay, setStay] = useState2('onsite');
 
   const B = ({ children }) => <strong style={{ fontWeight: 500, color: 'var(--espresso)' }}>{children}</strong>;
-  const steps = [
+  // Airport to Fabro-Ficulle is the same for everyone; only the last leg differs.
+  const toStation = [
     <>Fly into <B>{AIRPORT}</B>. Aim to land on Tuesday, June 1st or, better, a day or two before.</>,
     <>Follow the signs to the <B>train station</B> inside the airport.</>,
     <>Buy <B>one ticket</B>, directly from <B>Fiumicino Aeroporto</B> to <B>Fabro-Ficulle</B>. Use the Trenitalia app, trenitalia.com, or the machines in the station (they have an English option).</>,
     <>You might have to <B>change trains in Rome</B>, at either <B>Roma Termini</B> or <B>Roma Tiburtina</B>. Your ticket tells you which one.</>,
     <>Look for the <B>train number</B> on your ticket, then find that number on the departures board to see exactly which track (<em>binario</em>) it leaves from.</>,
-    <>Get off at <B>Fabro-Ficulle</B>. Most apps will send you to Orvieto. Ignore them: Fabro-Ficulle is closer to the villa.</>,
-    <>Take your <B>pre-booked taxi</B> from the station to the villa, a 15 to 20 minute drive. Taxis don&rsquo;t wait at the station, so book one of the drivers below in advance.</>,
+    <>Get off at <B>Fabro-Ficulle</B>. Most apps will send you to Orvieto. Ignore them: Fabro-Ficulle is closer to both places.</>,
   ];
+  const stays = {
+    onsite: {
+      tab: 'On site · SPAO',
+      name: 'SPAO Borgo San Pietro Aquaeortus',
+      hours: 'Check-in Tuesday, June 1st, 2–5 PM · check-out Friday, June 4th, by 11 AM',
+      steps: [...toStation,
+        <>Take your <B>pre-booked taxi</B> from the station to SPAO, a 20 to 25 minute drive. Taxis don&rsquo;t wait at the station, so book one of the drivers below in advance.</>,
+      ],
+    },
+    offsite: {
+      tab: 'Off site · Fonteverde',
+      name: 'Fonteverde',
+      hours: 'Check-in from 3 PM · check-out by 12 PM',
+      steps: [...toStation,
+        <>Take your <B>pre-booked taxi</B> from the station to <B>Fonteverde</B> (Località Terme 1, San Casciano dei Bagni), about a 30 minute drive. Taxis don&rsquo;t wait at the station, so book one of the drivers below in advance.</>,
+      ],
+    },
+  };
+  const steps = stays[stay].steps;
+
+  const tabStyle = (active) => ({
+    padding: '12px 22px',
+    background: active ? 'var(--espresso)' : 'transparent',
+    color: active ? 'var(--parchment)' : 'var(--espresso)',
+    border: '0.5px solid ' + (active ? 'var(--espresso)' : 'var(--hairline)'),
+    letterSpacing: '0.2em',
+    transition: 'all 0.2s',
+  });
 
   // Routes to Fabro-Ficulle by origin. Times are approximate; check Trenitalia before you book.
   const origins = {
     Rome: [
-      ['From the airport', 'From ' + AIRPORT + ', buy one ticket from Fiumicino Aeroporto to Fabro-Ficulle. Depending on the train, you change in Rome at either Roma Termini or Roma Tiburtina. Allow about 3 hours in all.'],
-      ['Rome to Fabro-Ficulle', 'From Roma Termini, a Regionale or Regionale Veloce toward Firenze or Chiusi stops at Fabro-Ficulle in about 1 hour 30, roughly €16 to €22. There are about 11 a day but they’re unevenly spaced, so check the timetable before you plan the connection.'],
-      ['By car', 'About 140 km and 1 hour 30 from central Rome, or about 1 hour 40 from ' + AIRPORT + '. A1 north, exit Fabro.'],
+      ['From the airport', 'From ' + AIRPORT + ', buy one ticket from Fiumicino Aeroporto to Fabro-Ficulle. Depending on the train, you change in Rome at either Roma Termini or Roma Tiburtina. Allow about 2½ hours.'],
+      ['Rome to Fabro-Ficulle', 'From Roma Termini, a Regionale or Regionale Veloce toward Firenze or Chiusi stops at Fabro-Ficulle in about 1 hour 40, roughly €11 to €13. Only 5 to 7 a day run direct and they’re unevenly spaced, so check the schedule before you plan the connection.'],
+      ['By car', 'About 155 km and 1 hour 45 from central Rome, or about 2 hours from ' + AIRPORT + '. A1 north, exit Fabro.'],
     ],
     Naples: [
       ['Naples to Rome', 'Frecciarossa or Italo from Napoli Centrale to Roma Termini: about 1 hour 10. Book ahead for the best fares.'],
-      ['Rome to Fabro-Ficulle', 'From Roma Termini, a Regionale toward Firenze or Chiusi stops at Fabro-Ficulle in about 1 hour 30. Allow 3.5 to 4 hours door to door.'],
-      ['By car', 'About 340 km and 3 hours on the A1 north, exit Fabro.'],
+      ['Rome to Fabro-Ficulle', 'From Roma Termini, a Regionale toward Firenze or Chiusi stops at Fabro-Ficulle in about 1 hour 40. Allow 3.5 to 4 hours door to door.'],
+      ['By car', 'About 350 km and 3 hours 30 to 3 hours 45 on the A1 north, exit Fabro.'],
     ],
     Florence: [
-      ['Florence to Fabro-Ficulle', 'A direct Regionale from Firenze Santa Maria Novella to Fabro-Ficulle takes about 2 hours, with several a day and no change needed.'],
-      ['By car', 'About 140 km and 1 hour 20 on the A1 south, exit Fabro.'],
+      ['Florence to Fabro-Ficulle', 'A direct Regionale from Firenze Santa Maria Novella to Fabro-Ficulle takes about 1 hour 50, with no change needed. They run roughly every 2 hours.'],
+      ['By car', 'About 150 km and 1 hour 45 on the A1 south, exit Fabro.'],
     ],
   };
 
@@ -133,9 +148,9 @@ function TravelSection() {
 
   // Drive times from the villa (routing estimates; adjust if Google Maps disagrees).
   const nearby = [
-    { name: 'Orvieto', drive: 'About a 35 minute drive', note: 'A cathedral town on a volcanic cliff. Gothic façade, caves underneath, and a crisp Orvieto Classico.' },
-    { name: 'Perugia', drive: 'About a 1 hour 10 minute drive', note: 'Umbria’s capital. Medieval streets, a grand piazza, and very good chocolate.' },
-    { name: 'Assisi', drive: 'About a 1 hour 35 minute drive', note: 'The hill town of St. Francis, all frescoes and valley views.' },
+    { name: 'Orvieto', drive: 'About a 35 to 40 minute drive', note: 'A cathedral town on a volcanic cliff. Gothic façade, caves underneath, and a crisp Orvieto Classico.' },
+    { name: 'Perugia', drive: 'About a 1 hour 15 minute drive', note: 'Umbria’s capital. Medieval streets, a grand piazza, and very good chocolate.' },
+    { name: 'Assisi', drive: 'About a 1 hour 30 minute drive', note: 'The hill town of St. Francis, all frescoes and valley views.' },
   ];
 
   // YouTube video IDs (the part after v= in the URL). Leave empty to hide the section.
@@ -174,7 +189,7 @@ function TravelSection() {
           <section>
             <p className="wedding-eyebrow">Settle in</p>
             <h2>Our home in Umbria</h2>
-            <p>SPAO Borgo San Pietro Aquaeortus. Villa check-in June 1 and check-out June 4.</p>
+            <p>SPAO Borgo San Pietro Aquaeortus on site, or Fonteverde off site.</p>
             <a className="ink-link" href="/stay/">Explore your stay</a>
           </section>
         </div>
@@ -184,10 +199,25 @@ function TravelSection() {
       <div id="travel-directions" className="container-narrow travel-details">
         <div style={{ marginBottom: 12 }}>
           <p className="micro reveal" style={{ marginBottom: 16 }}>The Journey</p>
-          <h2 className="serif reveal reveal-delay-1" style={h2}>Finding the villa</h2>
+          <h2 className="serif reveal reveal-delay-1" style={h2}>Getting there</h2>
+          <p className="reveal reveal-delay-2" style={{ marginTop: 20, fontSize: 16, lineHeight: 1.8, color: 'var(--umber)', maxWidth: 600 }}>
+            Given the limited number of guests that we can accommodate on site, we will be splitting the guests between on site and off site. Here are directions to both:
+          </p>
+          <p className="reveal reveal-delay-2" style={{ marginTop: 10, fontSize: 14, lineHeight: 1.8, color: 'var(--umber)' }}>
+            Not sure where you&rsquo;re staying? Enter your invitation code on the <a href="/stay/" style={{ borderBottom: '0.5px solid var(--travertine)' }}>Stay page</a>.
+          </p>
         </div>
-        <div style={{ marginTop: 30 }}>
-          <ol className="reveal" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+        <div className="reveal" role="tablist" aria-label="Where you're staying" style={{ display: 'flex', gap: 8, marginTop: 28, flexWrap: 'wrap' }}>
+          {Object.entries(stays).map(([key, s]) => (
+            <button key={key} type="button" role="tab" aria-selected={stay === key} onClick={() => setStay(key)} className="small-caps" style={tabStyle(stay === key)}>
+              {s.tab}
+            </button>
+          ))}
+        </div>
+        <div style={{ marginTop: 24 }}>
+          <h3 className="serif-italic" style={{ fontSize: 26, margin: 0, fontWeight: 400, color: 'var(--espresso)' }}>{stays[stay].name}</h3>
+          <p className="small-caps" style={{ margin: '8px 0 18px', fontSize: 12, color: 'var(--umber)', letterSpacing: '0.14em', lineHeight: 1.7 }}>{stays[stay].hours}</p>
+          <ol style={{ listStyle: 'none', padding: 0, margin: 0 }}>
             {steps.map((step, i) => (
               <li
                 key={i}
@@ -209,9 +239,9 @@ function TravelSection() {
 
           {/* Taxis & drivers */}
           <div className="reveal" style={{ marginTop: 40 }}>
-            <p className="micro" style={{ marginBottom: 14 }}>Taxis &amp; drivers · Fabro-Ficulle to the villa</p>
+            <p className="micro" style={{ marginBottom: 14 }}>Taxis &amp; drivers · from Fabro-Ficulle</p>
             <p style={{ margin: '0 0 16px', fontSize: 15, lineHeight: 1.8, color: 'var(--umber)' }}>
-              Taxis don&rsquo;t wait at the station, so book one in advance. Any of these can take you to the villa:
+              Taxis don&rsquo;t wait at the station, so book one in advance. Any of these can take you to SPAO or Fonteverde:
             </p>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
               {drivers.map(([n, tel]) => (
@@ -222,22 +252,15 @@ function TravelSection() {
               ))}
             </ul>
             <p style={{ margin: '16px 0 0', fontSize: 14, lineHeight: 1.8, color: 'var(--umber)' }}>
-              Prefer to drive? Hertz, Avis, Europcar, Sixt and Budget all have desks at {AIRPORT}. Book an automatic early; most rentals in Italy are manual.
+              Prefer to drive? Hertz, Avis, Europcar, Sixt and Budget all have desks at {AIRPORT}. An <strong style={{ fontWeight: 500, color: 'var(--espresso)' }}>International Driving Permit</strong> (an international driver&rsquo;s license) is required to drive in Italy, so get one from AAA before you leave. Book an automatic early; most rentals in Italy are manual.
             </p>
           </div>
-
-          {/* Off-site guests */}
-          <div className="reveal" style={{ marginTop: 40, padding: '26px 28px', background: 'var(--parchment)', border: '0.5px solid var(--hairline)' }}>
-            <p className="micro" style={{ marginBottom: 12 }}>Staying at Fonteverde?</p>
-            <FonteverdeDirections />
-          </div>
-
         </div>
       </div>
 
-      {/* Travelling from */}
+      {/* Traveling from */}
       <div className="container-narrow" style={{ padding: '90px 32px 20px' }}>
-        <p className="micro reveal" style={{ marginBottom: 16 }}>Travelling from</p>
+        <p className="micro reveal" style={{ marginBottom: 16 }}>Traveling from</p>
         <h2 className="serif reveal reveal-delay-1" style={h2}>Rome, Naples or Florence</h2>
         <p className="reveal reveal-delay-2" style={{ marginTop: 20, fontSize: 15, lineHeight: 1.8, color: 'var(--umber)', maxWidth: 580 }}>
           Whichever city you start in, head for Fabro-Ficulle station. Times are approximate, so check Trenitalia before you book.
@@ -246,18 +269,12 @@ function TravelSection() {
           {Object.keys(origins).map((o) => (
             <button
               key={o}
+              type="button"
               role="tab"
               aria-selected={from === o}
               onClick={() => setFrom(o)}
               className="small-caps"
-              style={{
-                padding: '12px 22px',
-                background: from === o ? 'var(--espresso)' : 'transparent',
-                color: from === o ? 'var(--parchment)' : 'var(--espresso)',
-                border: '0.5px solid ' + (from === o ? 'var(--espresso)' : 'var(--hairline)'),
-                letterSpacing: '0.2em',
-                transition: 'all 0.2s',
-              }}
+              style={tabStyle(from === o)}
             >
               {o}
             </button>
@@ -294,7 +311,7 @@ function TravelSection() {
             Worth a <em style={{ fontWeight: 300 }}>detour</em>
           </h2>
           <p className="reveal reveal-delay-2" style={{ maxWidth: 520, margin: '20px auto 0', fontSize: 15, lineHeight: 1.75, color: 'var(--umber)' }}>
-            Umbria and neighbouring Tuscany are worth a longer stay. A few favourites you can drive to:
+            Umbria and neighboring Tuscany are worth a longer stay. A few favorites you can drive to:
           </p>
         </div>
         <div className="nearby-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20 }}>
@@ -302,7 +319,7 @@ function TravelSection() {
             <div key={n.name} className="reveal" style={{ background: 'var(--parchment)', border: '0.5px solid var(--hairline)', padding: '0 0 24px', overflow: 'hidden' }}>
               <div style={{ padding: '28px 32px 0' }}>
                 <h3 className="serif" style={{ fontSize: 28, margin: 0, fontWeight: 300, fontStyle: 'italic' }}>{n.name}</h3>
-                <p className="small-caps" style={{ marginTop: 10, color: 'var(--espresso)', letterSpacing: '0.16em' }}>{n.drive}</p>
+                <p className="small-caps" style={{ marginTop: 10, fontSize: 15, color: 'var(--espresso)', letterSpacing: '0.14em', fontVariantNumeric: 'lining-nums' }}>{n.drive}</p>
                 <p style={{ marginTop: 14, fontSize: 14, lineHeight: 1.75, color: 'var(--umber)' }}>{n.note}</p>
               </div>
             </div>
@@ -319,7 +336,7 @@ function TravelSection() {
           <details className="qa">
             <summary>Which airport should I fly into?</summary>
             <div className="answer">
-              <p><strong>{AIRPORT}</strong>. It&rsquo;s the closest large international airport, about 1 hour 40 from the villa by car or around 3 hours by train. <strong>Florence Airport (FLR)</strong> also works if you&rsquo;d like to start your trip there; it&rsquo;s about 2 hours away by direct train.</p>
+              <p><strong>{AIRPORT}</strong>. It&rsquo;s the closest large international airport, about 2 hours from the villa by car or 2&frac12; by train. <strong>Florence Airport (FLR)</strong> also works if you&rsquo;d like to start your trip there; it&rsquo;s about 2&frac12; to 3 hours away by tram into Florence and then a direct train to Fabro-Ficulle.</p>
             </div>
           </details>
 
@@ -333,7 +350,7 @@ function TravelSection() {
           <details className="qa">
             <summary>Do I need to rent a car?</summary>
             <div className="answer">
-              <p>We aren&rsquo;t arranging group travel, so a car is the easiest way to come and go. If you do rent, get an <strong>International Driving Permit</strong> from AAA before you leave. It&rsquo;s super easy, costs about $20, and takes less than 30 minutes at a branch. Bring your licence and two passport photos. Book an automatic early, as most rentals in Italy are manual.</p>
+              <p>We aren&rsquo;t arranging group travel, so a car is the easiest way to come and go. If you do rent, an <strong>International Driving Permit</strong> is required; get one from AAA before you leave. It&rsquo;s super easy, costs about $20, and takes less than 30 minutes at a branch. Bring your driver&rsquo;s license and they&rsquo;ll take your photo there. Book an automatic early, as most rentals in Italy are manual.</p>
               <p>If you don&rsquo;t rent a car, book a taxi from Fabro-Ficulle in advance. The numbers are above.</p>
             </div>
           </details>
@@ -349,15 +366,15 @@ function TravelSection() {
           <details className="qa">
             <summary>How far is the venue from Rome, Naples, Florence and Milan?</summary>
             <div className="answer">
-              <p>Times are approximate. Train times are to Fabro-Ficulle station, plus a 15 to 20 minute drive to the villa.</p>
+              <p>Times are approximate. Train times are to Fabro-Ficulle station, plus a 20 to 25 minute drive to the villa.</p>
               <table className="dist">
                 <tbody>
                   <tr><th>From</th><th>By train</th><th>By car</th></tr>
-                  <tr><td>{AIRPORT}</td><td>About 3 hours, change at Roma Termini or Roma Tiburtina</td><td>About 1 hour 40</td></tr>
-                  <tr><td>Rome (Termini)</td><td>About 1 hour 30, direct Regionale</td><td>About 1 hour 30 (140 km)</td></tr>
-                  <tr><td>Naples</td><td>3.5 to 4 hours, change at Roma Termini</td><td>About 3 hours (340 km)</td></tr>
-                  <tr><td>Florence</td><td>About 2 hours, direct Regionale</td><td>About 1 hour 20 (140 km)</td></tr>
-                  <tr><td>Milan</td><td>4.5 to 5 hours, change at Florence</td><td>About 4 hours (440 km)</td></tr>
+                  <tr><td>{AIRPORT}</td><td>2&frac12; hours, change at Roma Termini or Roma Tiburtina</td><td>About 2 hours (185 km)</td></tr>
+                  <tr><td>Rome (Termini)</td><td>About 1 hour 40, direct Regionale</td><td>About 1 hour 45 (155 km)</td></tr>
+                  <tr><td>Naples</td><td>3 to 3.5 hours, change at Roma Termini</td><td>3.5 to 3.75 hours (350 km)</td></tr>
+                  <tr><td>Florence</td><td>About 1 hour 50, direct Regionale</td><td>About 1 hour 45 (150 km)</td></tr>
+                  <tr><td>Milan</td><td>4 to 5 hours, change at Florence</td><td>About 4.5 hours (445 km)</td></tr>
                 </tbody>
               </table>
             </div>
@@ -370,7 +387,7 @@ function TravelSection() {
               <p><strong>Buying tickets.</strong> Use <span className="phrase">trenitalia.com</span> or the Trenitalia app, or the machines at any station (they have an English option). Italo sells its own tickets at <span className="phrase">italotreno.com</span>. High-speed tickets come with a reserved seat and get cheaper the earlier you book. Regional tickets are a fixed price, so you can buy them the same day.</p>
               <p><strong>Validating.</strong> If you buy a regional ticket in the app, it&rsquo;s tied to the train you chose and validates itself at departure. If the app shows a check-in prompt, tap it before you board. If you buy a <strong>paper</strong> regional ticket, you must stamp it in the small green and white machine on the platform before boarding, or you&rsquo;ll be fined.</p>
               <p><strong>At the station.</strong> Your platform (<span className="phrase">binario</span>) appears on the departures board, usually 10 to 15 minutes before the train leaves. Match the train number on your ticket to the board. On high-speed trains, find your carriage (<span className="phrase">carrozza</span>) number on the ticket. Keep your ticket handy; the conductor checks it on board.</p>
-              <p><strong>Strikes.</strong> Train strikes (<span className="phrase">sciopero</span>) happen and are announced in advance. If you&rsquo;re travelling on a strike day, check Trenitalia for which trains still run.</p>
+              <p><strong>Strikes.</strong> Train strikes (<span className="phrase">sciopero</span>) happen and are announced in advance. If you&rsquo;re traveling on a strike day, check Trenitalia for which trains still run.</p>
             </div>
           </details>
         </div>
@@ -605,7 +622,7 @@ function StaySection() {
                 You&rsquo;re staying at the villa
               </h2>
               <p style={{ marginTop: 18, fontSize: 16, lineHeight: 1.8, color: 'var(--umber)', maxWidth: 560 }}>
-                We&rsquo;ve set aside a room for you at {data.property_name || 'San Pietro Aquaeortus'}. Check-in is 2–7pm on Tuesday, June 1st; please try your best to arrive in that window.
+                We&rsquo;ve set aside a room for you at {data.property_name || 'San Pietro Aquaeortus'}. Check-in is 2–5 PM on Tuesday, June 1st; please try your best to arrive in that window.
               </p>
               <div style={{ marginTop: 32, padding: '28px 0', borderTop: '0.5px solid var(--hairline)', borderBottom: '0.5px solid var(--hairline)', display: 'grid', gap: 18 }}>
                 {data.room_detail && (
@@ -631,7 +648,7 @@ function StaySection() {
               </h2>
               <p style={{ marginTop: 18, fontSize: 16, lineHeight: 1.8, color: 'var(--umber)', maxWidth: 560 }}>
                 Rooms at the villa are limited, so for you we recommend <strong style={{ fontWeight: 500, color: 'var(--espresso)' }}>Fonteverde</strong>,
-                a thermal spa resort in San Casciano dei Bagni, just over the Tuscan border. It&rsquo;s about 20 km from the villa,
+                a thermal spa resort in San Casciano dei Bagni, just over the Tuscan border. It&rsquo;s about 13 km from the villa,
                 roughly a 20 minute drive, set in the secluded, calm Tuscan hills.
               </p>
               <p style={{ marginTop: 14, fontSize: 15, lineHeight: 1.8, color: 'var(--umber)', maxWidth: 560 }}>
@@ -674,8 +691,16 @@ function StaySection() {
       )}
 
       <div className="stay-dates">
-        <div><span className="wedding-eyebrow">Villa check-in</span><em>June 1, 2027 · 2–7 PM</em></div>
-        <div><span className="wedding-eyebrow">Villa check-out</span><em>June 4, 2027 · by 11 AM</em></div>
+        <div>
+          <span className="wedding-eyebrow">SPAO · on site</span>
+          <em>Check-in June 1 · 2–5 PM</em>
+          <em>Check-out June 4 · by 11 AM</em>
+        </div>
+        <div>
+          <span className="wedding-eyebrow">Fonteverde · off site</span>
+          <em>Check-in from 3 PM</em>
+          <em>Check-out by 12 PM</em>
+        </div>
       </div>
     </section>
   );

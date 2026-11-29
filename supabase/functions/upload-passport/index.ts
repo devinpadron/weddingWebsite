@@ -45,7 +45,7 @@ Deno.serve(async (req) => {
 
   const { data: guest } = await sb.from("guest_accommodations")
     .select("code, accommodation_type").eq("code", code).maybeSingle();
-  if (!guest || guest.accommodation_type !== "villa") return json({ error: "Code not recognised." }, 403);
+  if (!guest || guest.accommodation_type !== "villa") return json({ error: "Code not recognized." }, 403);
 
   const { count } = await sb.from("passport_uploads").select("id", { count: "exact", head: true }).eq("code", code);
   if ((count ?? 0) >= MAX_PER_CODE) return json({ error: "Too many uploads for this code. Please email us." }, 429);
