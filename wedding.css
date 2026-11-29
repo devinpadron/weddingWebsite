@@ -379,7 +379,7 @@
 
 .faq-hero .wedding-display { font-size: clamp(4.4rem, 12vw, 11rem); text-wrap: initial; }
 .faq-hero .wedding-eyebrow { margin-top: 1.35rem; }
-.faq-guide { max-width: 62rem; padding-bottom: 0.5rem; }
+.faq-guide { max-width: 62rem; padding-bottom: clamp(2.5rem, 6vw, 4.5rem); }
 .faq-footer {
   position: relative;
   isolation: isolate;
@@ -413,24 +413,32 @@
   .faq-footer { padding-bottom: 1rem; grid-template-columns: 53% 1fr; }
   .faq-footer-links { font-size: 0.95rem; }
 }
-.faq-lede { margin: 0 0 1rem; font: 500 clamp(1.65rem, 3.2vw, 2.35rem)/1.15 var(--display-font); }
-.faq-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem 1.4rem; margin-bottom: 1rem; }
+.faq-lede { margin: 0 0 1.5rem; font: 500 clamp(1.65rem, 3.2vw, 2.35rem)/1.15 var(--display-font); }
+/* Outlined buttons, filled when selected; matches the tabs on the Travel page. */
+.faq-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: clamp(2rem, 4vw, 3rem); }
 .faq-tabs button {
-  padding: 0.4rem 0;
-  border: 0;
-  background: none;
+  padding: 0.7rem 1.35rem;
+  border: 1px solid var(--hairline);
+  background: rgb(255 252 245 / 40%);
   color: var(--espresso);
-  font: 500 1.05rem/1.2 var(--display-font);
+  font: 500 0.8rem/1.2 var(--display-font);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
 }
-
-.faq-tabs button[aria-selected="true"] { text-decoration: underline; text-underline-offset: 0.3em; }
-.faq-group { display: grid; grid-template-columns: minmax(8rem, 1fr) 3fr; gap: 1.75rem; border-top: 1px solid var(--hairline); padding: 1rem 0 0.4rem; }
-.faq-group h2 { margin-top: 0.25rem; }
+.faq-tabs button:hover { border-color: var(--espresso); background: rgb(255 252 245 / 75%); }
+.faq-tabs button[aria-selected="true"] { background: var(--espresso); border-color: var(--espresso); color: var(--parchment); }
+.faq-group { display: grid; grid-template-columns: minmax(8rem, 1fr) 3fr; gap: 1.75rem 3rem; border-top: 1px solid var(--hairline); padding: clamp(1.75rem, 3.5vw, 2.75rem) 0 clamp(2rem, 4vw, 3.25rem); }
+.faq-group h2 { margin-top: 1.6rem; }
+.faq-group > div > .ink-link { margin-top: 1.5rem; }
+.faq-guide .faq-section { padding-top: 0.5rem; }
+.faq-guide .faq-section > .lede { margin-bottom: clamp(1.75rem, 3.5vw, 2.5rem); }
 .faq-group details.qa:first-child { border-top: 0; }
 details.qa > summary { padding-block: 1.35rem; font-style: italic; }
 details.qa > summary::after { content: '+'; flex-shrink: 0; font-style: normal; font-family: 'EB Garamond', Georgia, serif; }
 details.qa[open] > summary::after { content: '−'; }
-details.qa > .answer { padding-bottom: 1.5rem; }
+details.qa > .answer { padding-bottom: 1.75rem; }
 details.qa > .answer :is(p, li) { font-size: 1rem; }
 details.qa > .answer a { text-decoration: underline; text-underline-offset: 0.2em; }
 
@@ -535,7 +543,9 @@ textarea.letter-input { resize: vertical; }
   .travel-stages section { padding: 0.85rem 0; border-bottom: 1px solid var(--hairline-soft); }
   .travel-stages section:last-child { border-bottom: 0; }
   .faq-hero::before { width: 76%; opacity: 0.67; }
-  .faq-group { grid-template-columns: 1fr; gap: 0.35rem; }
+  .faq-tabs button { flex: 1 1 auto; padding-inline: 0.9rem; letter-spacing: 0.16em; }
+  .faq-group { grid-template-columns: 1fr; gap: 0.5rem; padding-block: 1.75rem 2rem; }
+  .faq-group h2 { margin-top: 0; }
   .stay-dates { grid-template-columns: 1fr; gap: 1rem; }
   .stay-dates > div + div { border-left: 0; border-top: 1px solid var(--hairline-soft); padding-top: 1rem; }
   .reply-layout { grid-template-columns: minmax(0, 1fr); }
