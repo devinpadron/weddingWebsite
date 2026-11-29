@@ -428,7 +428,9 @@
   transition: background 0.2s, border-color 0.2s, color 0.2s;
 }
 .faq-tabs button:hover { border-color: var(--espresso); background: rgb(255 252 245 / 75%); }
-.faq-tabs button[aria-selected="true"] { background: var(--espresso); border-color: var(--espresso); color: var(--parchment); }
+.faq-tabs button:is([aria-selected="true"], [aria-current="true"]) { background: var(--espresso); border-color: var(--espresso); color: var(--parchment); }
+.faq-tabs-bottom { margin: clamp(2.5rem, 5vw, 3.5rem) 0 0; padding-top: clamp(1.75rem, 3.5vw, 2.5rem); border-top: 1px solid var(--hairline); }
+.faq-tabs { scroll-margin-top: 1.5rem; }
 .faq-group { display: grid; grid-template-columns: minmax(12rem, 1.3fr) 3fr; gap: 1.75rem 3rem; border-top: 1px solid var(--hairline); padding: clamp(1.75rem, 3.5vw, 2.75rem) 0 clamp(2rem, 4vw, 3.25rem); }
 /* Section heads use the homepage "Insieme." treatment: light italic Cormorant, tight tracking. */
 .faq-group h2 {

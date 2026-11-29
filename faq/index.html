@@ -82,9 +82,9 @@
           </div>
         </details>
         <details class="qa">
-          <summary>What should I pack for the pool?</summary>
+          <summary>What should I wear to the pool?</summary>
           <div class="answer">
-            <p>Bring a swimsuit and a cover-up for Thursday, June 3.</p>
+            <p>The dress code for the pool on Thursday, June 3rd, is <strong>swimwear chic</strong>: your favorite swimsuit, a stylish cover-up, and some summer Italian flair. A <strong>photographer will be there</strong>, so dress for the photos.</p>
           </div>
         </details>
         <details class="qa" id="wedding-attire">
@@ -93,7 +93,7 @@
             <ul>
               <li><strong>Welcome party, Tuesday, June 1st.</strong> Italian summer whites. Cocktail attire: chic white cocktail dresses, matching sets, white button-downs, light fabrics and linens.</li>
               <li><strong>The wedding, Wednesday, June 2nd.</strong> Black tie. Women: colorful dresses.</li>
-              <li><strong>Rest &amp; recovery, Thursday, June 3rd.</strong> Poolside chic. Come ready for an afternoon by the pool with some summer Italian style.</li>
+              <li><strong>Rest &amp; recovery, Thursday, June 3rd.</strong> Swimwear chic. Come ready for an afternoon by the pool with some summer Italian style. A photographer will be there.</li>
               <li><strong>Goodbye breakfast, Friday, June 4th.</strong> Casual. (The breakfast is only for guests staying on site at SPAO.)</li>
             </ul>
             <p>Much of the week is on stone, grass and garden paths, so <strong>stilettos are a struggle</strong>. Block heels or flats will serve you far better. Outfit mood boards to come.</p>
@@ -109,6 +109,7 @@
           <summary>Can I take photos during the ceremony?</summary>
           <div class="answer">
             <p>We&rsquo;re having an <strong>unplugged ceremony</strong>. Please keep phones and cameras put away during the ceremony.</p>
+            <p>We want you to be fully in the moment with us, not watching it through a screen. Our photographer has it covered, and <strong>we&rsquo;ll share all the photos with you after the wedding</strong>.</p>
           </div>
         </details>
         <details class="qa" id="wedding-packing">
@@ -149,7 +150,7 @@
         <details class="qa">
           <summary>I&rsquo;m staying at Fonteverde. How do I get there?</summary>
           <div class="answer">
-            <p>Follow the same steps as everyone else as far as <strong>Fabro-Ficulle</strong> station (they&rsquo;re on the <a class="phrase" href="/travel/">Travel page</a>). From there, Fonteverde (Localit&agrave; Terme 1, San Casciano dei Bagni) is roughly a 20 minute drive, so book a taxi in advance or pick up a rental car at the airport.</p>
+            <p>Follow the same steps as everyone else as far as <strong>Fabro-Ficulle</strong> station (they&rsquo;re on the <a class="phrase" href="/travel/">Travel page</a>). From there, it&rsquo;s roughly a 20 minute drive from Fabro-Ficulle station to Fonteverde (Localit&agrave; Terme 1, San Casciano dei Bagni), so book a taxi in advance or pick up a rental car at the airport.</p>
           </div>
         </details>
         <details class="qa">
@@ -383,6 +384,12 @@
       </div>
     </details>
   </section>
+
+  <nav class="faq-tabs faq-tabs-bottom" aria-label="Switch guest guide section">
+    <button type="button" data-tab="tab-wedding" aria-current="true">The wedding</button>
+    <button type="button" data-tab="tab-italy">Italy</button>
+    <button type="button" data-tab="tab-recommendations">Our recommendations</button>
+  </nav>
 </div>
 
 </main>
@@ -410,12 +417,27 @@
 <script>
   (() => {
     const tabs = Array.from(document.querySelectorAll('.faq-tabs [role="tab"]'));
-    const show = (tab) => tabs.forEach((item) => {
-      const active = item === tab;
-      item.setAttribute('aria-selected', String(active));
-      item.tabIndex = active ? 0 : -1;
-      document.getElementById(item.getAttribute('aria-controls')).hidden = !active;
-    });
+    const bottomTabs = Array.from(document.querySelectorAll('.faq-tabs-bottom [data-tab]'));
+    const show = (tab) => {
+      tabs.forEach((item) => {
+        const active = item === tab;
+        item.setAttribute('aria-selected', String(active));
+        item.tabIndex = active ? 0 : -1;
+        document.getElementById(item.getAttribute('aria-controls')).hidden = !active;
+      });
+      bottomTabs.forEach((item) => {
+        if (item.dataset.tab === tab.id) item.setAttribute('aria-current', 'true');
+        else item.removeAttribute('aria-current');
+      });
+    };
+    // The bottom switcher shows the chosen section, then jumps back up to the top tabs.
+    bottomTabs.forEach((button) => button.addEventListener('click', () => {
+      const tab = tabs.find((item) => item.id === button.dataset.tab);
+      if (!tab) return;
+      show(tab);
+      tab.parentElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      tab.focus({ preventScroll: true });
+    }));
     tabs.forEach((tab, index) => {
       tab.addEventListener('click', () => show(tab));
       tab.addEventListener('keydown', (event) => {

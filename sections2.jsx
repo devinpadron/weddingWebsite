@@ -22,7 +22,7 @@ function ScheduleSection() {
       date: '2027-06-03',
       title: 'Un giorno in più',
       subtitle: 'A late BBQ lunch and drinks by the pool',
-      attire: 'Poolside chic. Bring a swimsuit and a cover-up.',
+      attire: 'Swimwear chic. Bring a swimsuit and a cover-up. A photographer will be there.',
     },
     {
       date: '2027-06-04',
@@ -123,18 +123,18 @@ function TravelSection() {
   // Routes to Fabro-Ficulle by origin. Times are approximate; check Trenitalia before you book.
   const origins = {
     Rome: [
-      ['From the airport', 'From ' + AIRPORT + ', buy one ticket from Fiumicino Aeroporto to Fabro-Ficulle. Depending on the train, you change in Rome at either Roma Termini or Roma Tiburtina. Allow about 2½ hours.'],
-      ['Rome to Fabro-Ficulle', 'From Roma Termini, a Regionale or Regionale Veloce toward Firenze or Chiusi stops at Fabro-Ficulle in about 1 hour 40, roughly €11 to €13. Only 5 to 7 a day run direct and they’re unevenly spaced, so check the schedule before you plan the connection.'],
-      ['By car', 'About 155 km and 1 hour 45 from central Rome, or about 2 hours from ' + AIRPORT + '. A1 north, exit Fabro.'],
+      ['From the airport', 'From ' + AIRPORT + ', buy one ticket from Fiumicino Aeroporto to Fabro-Ficulle. Depending on the train, you change in Rome at either Roma Termini or Roma Tiburtina. Allow about 2 hours from Fiumicino Aeroporto to Fabro-Ficulle.'],
+      ['Rome to Fabro-Ficulle', 'From Roma Termini, a Regionale or Regionale Veloce toward Firenze or Chiusi gets you from Roma Termini to Fabro-Ficulle in about 1 hour 10, roughly €11 to €13. Only 5 to 7 a day run direct and they’re unevenly spaced, so check the schedule before you plan the connection.'],
+      ['By car', 'From central Rome to SPAO: about 155 km and 1 hour 15. From ' + AIRPORT + ' to SPAO: about 1 hour 30. A1 north, exit Fabro.'],
     ],
     Naples: [
-      ['Naples to Rome', 'Frecciarossa or Italo from Napoli Centrale to Roma Termini: about 1 hour 10. Book ahead for the best fares.'],
-      ['Rome to Fabro-Ficulle', 'From Roma Termini, a Regionale toward Firenze or Chiusi stops at Fabro-Ficulle in about 1 hour 40. Allow 3.5 to 4 hours door to door.'],
-      ['By car', 'About 350 km and 3 hours 30 to 3 hours 45 on the A1 north, exit Fabro.'],
+      ['Naples to Rome', 'Frecciarossa or Italo from Napoli Centrale to Roma Termini: about 40 minutes. Book ahead for the best fares.'],
+      ['Rome to Fabro-Ficulle', 'From Roma Termini, a Regionale toward Firenze or Chiusi gets you from Roma Termini to Fabro-Ficulle in about 1 hour 10. Allow 3 to 3.5 hours from Napoli Centrale to SPAO, door to door.'],
+      ['By car', 'From Naples to SPAO: about 350 km and 3 hours to 3 hours 15 on the A1 north, exit Fabro.'],
     ],
     Florence: [
-      ['Florence to Fabro-Ficulle', 'A direct Regionale from Firenze Santa Maria Novella to Fabro-Ficulle takes about 1 hour 50, with no change needed. They run roughly every 2 hours.'],
-      ['By car', 'About 150 km and 1 hour 45 on the A1 south, exit Fabro.'],
+      ['Florence to Fabro-Ficulle', 'A direct Regionale from Firenze Santa Maria Novella to Fabro-Ficulle takes about 1 hour 20, with no change needed. They run roughly every 2 hours.'],
+      ['By car', 'From Florence to SPAO: about 150 km and 1 hour 15 on the A1 south, exit Fabro.'],
     ],
   };
 
@@ -148,9 +148,9 @@ function TravelSection() {
 
   // Drive times from the villa (routing estimates; adjust if Google Maps disagrees).
   const nearby = [
-    { name: 'Orvieto', drive: 'About a 35 to 40 minute drive', note: 'A cathedral town on a volcanic cliff. Gothic façade, caves underneath, and a crisp Orvieto Classico.' },
-    { name: 'Perugia', drive: 'About a 1 hour 15 minute drive', note: 'Umbria’s capital. Medieval streets, a grand piazza, and very good chocolate.' },
-    { name: 'Assisi', drive: 'About a 1 hour 30 minute drive', note: 'The hill town of St. Francis, all frescoes and valley views.' },
+    { name: 'Orvieto', drive: 'About a 5 to 10 minute drive from SPAO to Orvieto', note: 'A cathedral town on a volcanic cliff. Gothic façade, caves underneath, and a crisp Orvieto Classico.' },
+    { name: 'Perugia', drive: 'About a 45 minute drive from SPAO to Perugia', note: 'Umbria’s capital. Medieval streets, a grand piazza, and very good chocolate.' },
+    { name: 'Assisi', drive: 'About a 1 hour drive from SPAO to Assisi', note: 'The hill town of St. Francis, all frescoes and valley views.' },
   ];
 
   // YouTube video IDs (the part after v= in the URL). Leave empty to hide the section.
@@ -336,7 +336,7 @@ function TravelSection() {
           <details className="qa">
             <summary>Which airport should I fly into?</summary>
             <div className="answer">
-              <p><strong>{AIRPORT}</strong>. It&rsquo;s the closest large international airport, about 2 hours from the villa by car or 2&frac12; by train. <strong>Florence Airport (FLR)</strong> also works if you&rsquo;d like to start your trip there; it&rsquo;s about 2&frac12; to 3 hours away by tram into Florence and then a direct train to Fabro-Ficulle.</p>
+              <p><strong>{AIRPORT}</strong>. It&rsquo;s the closest large international airport: about 1&frac12; hours from {AIRPORT} to SPAO by car, or 2 hours from {AIRPORT} to Fabro-Ficulle station by train. <strong>Florence Airport (FLR)</strong> also works if you&rsquo;d like to start your trip there; it&rsquo;s about 2 to 2&frac12; hours from Florence Airport to Fabro-Ficulle station, by tram into Florence and then a direct train.</p>
             </div>
           </details>
 
@@ -366,15 +366,15 @@ function TravelSection() {
           <details className="qa">
             <summary>How far is the venue from Rome, Naples, Florence and Milan?</summary>
             <div className="answer">
-              <p>Times are approximate. Train times are to Fabro-Ficulle station, plus a 20 to 25 minute drive to the villa.</p>
+              <p>Times are approximate. Train times are from each city to Fabro-Ficulle station, plus a 20 to 25 minute drive from Fabro-Ficulle station to SPAO. Car times are from each city straight to SPAO.</p>
               <table className="dist">
                 <tbody>
                   <tr><th>From</th><th>By train</th><th>By car</th></tr>
-                  <tr><td>{AIRPORT}</td><td>2&frac12; hours, change at Roma Termini or Roma Tiburtina</td><td>About 2 hours (185 km)</td></tr>
-                  <tr><td>Rome (Termini)</td><td>About 1 hour 40, direct Regionale</td><td>About 1 hour 45 (155 km)</td></tr>
-                  <tr><td>Naples</td><td>3 to 3.5 hours, change at Roma Termini</td><td>3.5 to 3.75 hours (350 km)</td></tr>
-                  <tr><td>Florence</td><td>About 1 hour 50, direct Regionale</td><td>About 1 hour 45 (150 km)</td></tr>
-                  <tr><td>Milan</td><td>4 to 5 hours, change at Florence</td><td>About 4.5 hours (445 km)</td></tr>
+                  <tr><td>{AIRPORT}</td><td>2 hours, change at Roma Termini or Roma Tiburtina</td><td>About 1&frac12; hours (185 km)</td></tr>
+                  <tr><td>Rome (Termini)</td><td>About 1 hour 10, direct Regionale</td><td>About 1 hour 15 (155 km)</td></tr>
+                  <tr><td>Naples</td><td>2.5 to 3 hours, change at Roma Termini</td><td>3 to 3.25 hours (350 km)</td></tr>
+                  <tr><td>Florence</td><td>About 1 hour 20, direct Regionale</td><td>About 1 hour 15 (150 km)</td></tr>
+                  <tr><td>Milan</td><td>3.5 to 4.5 hours, change at Florence</td><td>About 4 hours (445 km)</td></tr>
                 </tbody>
               </table>
             </div>
@@ -427,6 +427,41 @@ const CONTACT_EMAIL = 'samanthaanddevin2027@gmail.com';
 // returns it as data.discount_code, only for off-site guests; it lives in public.private_settings.
 const FONTEVERDE_URL = 'https://www.fonteverdespa.com/en/';
 
+/* Top-of-result checklist so on-site guests can't miss the two required steps. */
+function RequiredSteps({ data, passports }) {
+  const paid = !!data.paid;
+  const hasPassports = passports.length > 0;
+  const status = (done, text) => (
+    <span className="micro" style={{ display: 'inline-block', padding: '5px 10px', border: '0.5px solid var(--espresso)', background: done ? 'transparent' : 'var(--espresso)', color: done ? 'var(--espresso)' : 'var(--parchment)', whiteSpace: 'nowrap', fontVariantNumeric: 'lining-nums' }}>
+      {text}
+    </span>
+  );
+  // done: hides the link and switches the badge to outlined. badge: the badge text.
+  const item = (n, title, body, done, badge, href, cta) => (
+    <li style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '4px 16px', padding: '20px 0', borderTop: n === 1 ? 'none' : '0.5px solid var(--hairline)' }}>
+      <span className="serif-italic" style={{ fontSize: 30, lineHeight: 1, color: 'var(--espresso)', gridRow: 'span 2' }}>{n}</span>
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 14px' }}>
+        <span className="serif-italic" style={{ fontSize: 24, color: 'var(--espresso)', lineHeight: 1.2 }}>{title}</span>
+        {status(done, badge)}
+      </div>
+      <p style={{ margin: 0, fontSize: 15, lineHeight: 1.7, color: 'var(--umber)' }}>
+        {body}{' '}
+        {!done && <a href={href} style={{ color: 'var(--espresso)', borderBottom: '0.5px solid var(--travertine)', whiteSpace: 'nowrap' }}>{cta} &darr;</a>}
+      </p>
+    </li>
+  );
+  return (
+    <div style={{ marginTop: 32, padding: 'clamp(22px, 4vw, 32px)', border: '1px solid var(--espresso)', background: 'rgb(255 252 245 / 55%)', maxWidth: 640 }}>
+      <p className="micro" style={{ marginBottom: 8 }}>Before you arrive</p>
+      <h3 className="serif-italic" style={{ fontSize: 30, margin: 0, color: 'var(--espresso)', lineHeight: 1.15 }}>Two things are required to hold your room</h3>
+      <ol style={{ listStyle: 'none', margin: '12px 0 0', padding: 0 }}>
+        {item(1, 'Pay for your room', paid ? 'Thank you, your payment is in.' : 'Your room at the villa is confirmed once it\u2019s paid.', paid, paid ? 'Paid' : 'Required', '#stay-payment', 'Pay now')}
+        {item(2, 'Upload a passport for each guest', 'The villa\u2019s front desk requires passport information for everyone staying on site.' + (hasPassports ? ' Received so far: ' + passports.join(', ') + '. Add anyone still missing.' : ''), false, hasPassports ? passports.length + ' received' : 'Required', '#stay-passport', hasPassports ? 'Add another' : 'Upload passports')}
+      </ol>
+    </div>
+  );
+}
+
 /* Room payment for on-site guests. The link is a Stripe Payment Link pasted in Admin. */
 function RoomPayment({ data }) {
   if (!data.room_price && !data.payment_url) return null;
@@ -435,8 +470,8 @@ function RoomPayment({ data }) {
     ? data.payment_url + (data.payment_url.includes('?') ? '&' : '?') + 'client_reference_id=' + encodeURIComponent(ref)
     : null;
   return (
-    <div style={{ marginTop: 36, padding: 'clamp(24px, 4vw, 36px)', border: '0.5px solid var(--hairline)', background: 'rgba(200, 184, 154, 0.16)' }}>
-      <p className="micro" style={{ marginBottom: 10 }}>Your room at San Pietro Aquaeortus</p>
+    <div id="stay-payment" style={{ marginTop: 36, padding: 'clamp(24px, 4vw, 36px)', border: '0.5px solid var(--hairline)', background: 'rgba(200, 184, 154, 0.16)', scrollMarginTop: 24 }}>
+      <p className="micro" style={{ marginBottom: 10 }}>Step 1 · Required · Your room at San Pietro Aquaeortus</p>
       {data.room_price && (
         <p className="serif-italic" style={{ fontSize: 34, margin: 0, color: 'var(--espresso)', lineHeight: 1.1 }}>{data.room_price}</p>
       )}
@@ -457,8 +492,7 @@ function RoomPayment({ data }) {
 }
 
 /* Passport photo upload for on-site guests: one file per person, sent to a private bucket. */
-function PassportUpload({ code, received }) {
-  const [names, setNames] = useState2(received || []);
+function PassportUpload({ code, names, setNames }) {
   const [name, setName] = useState2('');
   const [file, setFile] = useState2(null);
   const [state, setState] = useState2('idle'); // idle | sending | done | error
@@ -489,11 +523,11 @@ function PassportUpload({ code, received }) {
   const busy = state === 'sending';
   const ready = name.trim() && file && !busy;
   return (
-    <div style={{ marginTop: 36, paddingTop: 32, borderTop: '0.5px solid var(--hairline)' }}>
-      <p className="micro" style={{ marginBottom: 10 }}>For the front desk</p>
+    <div id="stay-passport" style={{ marginTop: 36, paddingTop: 32, borderTop: '0.5px solid var(--hairline)', scrollMarginTop: 24 }}>
+      <p className="micro" style={{ marginBottom: 10 }}>Step 2 · Required · For the front desk</p>
       <h3 className="serif-italic" style={{ fontSize: 28, margin: 0, color: 'var(--espresso)', lineHeight: 1.15 }}>Passport information</h3>
       <p style={{ marginTop: 14, fontSize: 15, lineHeight: 1.8, color: 'var(--umber)', maxWidth: 560 }}>
-        The villa&rsquo;s front desk needs passport information for every guest staying on site. Please upload a clear photo of the
+        The villa&rsquo;s front desk <strong style={{ fontWeight: 500, color: 'var(--espresso)' }}>requires</strong> passport information for every guest staying on site. Please upload a clear photo of the
         photo page of each person&rsquo;s passport, <strong style={{ fontWeight: 500, color: 'var(--espresso)' }}>one upload per person</strong>.
         It is stored privately and only shared with the front desk.
       </p>
@@ -542,6 +576,7 @@ function StaySection() {
   const [code, setCode] = useState2('');
   const [state, setState] = useState2('idle'); // idle | loading | found | not_found | error
   const [data, setData] = useState2(null);
+  const [passports, setPassports] = useState2([]);
   const result = useRef2(null);
 
   useEffect2(() => {
@@ -563,7 +598,7 @@ function StaySection() {
       if (res.status === 404) res = await call({ guest_code: trimmed }); // database not yet updated to accept the name
       if (!res.ok) throw new Error('Accommodation lookup failed');
       const rows = await res.json();
-      if (Array.isArray(rows) && rows.length > 0) { setData(rows[0]); setState('found'); }
+      if (Array.isArray(rows) && rows.length > 0) { setData(rows[0]); setPassports(rows[0].passports || []); setState('found'); }
       else setState('not_found');
     } catch (e) { setState('error'); }
   };
@@ -625,6 +660,7 @@ function StaySection() {
               <p style={{ marginTop: 18, fontSize: 16, lineHeight: 1.8, color: 'var(--umber)', maxWidth: 560 }}>
                 We&rsquo;ve set aside a room for you at {data.property_name || 'San Pietro Aquaeortus'}. Check-in is 2–5 PM on Tuesday, June 1st; please try your best to arrive in that window.
               </p>
+              <RequiredSteps data={data} passports={passports} />
               <div style={{ marginTop: 32, padding: '28px 0', borderTop: '0.5px solid var(--hairline)', borderBottom: '0.5px solid var(--hairline)', display: 'grid', gap: 18 }}>
                 {data.room_detail && (
                   <div><span className="micro" style={label}>Room</span><span className="serif-italic" style={{ fontSize: 24 }}>{data.room_detail}</span></div>
@@ -649,8 +685,8 @@ function StaySection() {
               </h2>
               <p style={{ marginTop: 18, fontSize: 16, lineHeight: 1.8, color: 'var(--umber)', maxWidth: 560 }}>
                 Rooms at the villa are limited, so for you we recommend <strong style={{ fontWeight: 500, color: 'var(--espresso)' }}>Fonteverde</strong>,
-                a thermal spa resort in San Casciano dei Bagni, just over the Tuscan border. It&rsquo;s about 13 km from the villa,
-                roughly a 20 minute drive, set in the secluded, calm Tuscan hills.
+                a thermal spa resort in San Casciano dei Bagni, just over the Tuscan border. It&rsquo;s about 13 km from SPAO,
+                roughly a 20 minute drive from SPAO to Fonteverde, set in the secluded, calm Tuscan hills.
               </p>
               {data.discount_code ? (
                 <div style={{ marginTop: 24, padding: '22px 24px', border: '0.5px solid var(--hairline)', background: 'rgb(255 252 245 / 45%)', maxWidth: 560 }}>
@@ -685,7 +721,7 @@ function StaySection() {
             <p style={{ ...row, fontSize: 15, lineHeight: 1.75, color: 'var(--umber)', maxWidth: 560 }}>{data.notes}</p>
           )}
           {onSite && <RoomPayment data={data} />}
-          {onSite && <PassportUpload code={data.code} received={data.passports || []} />}
+          {onSite && <PassportUpload code={data.code} names={passports} setNames={setPassports} />}
           {onSite && data.booking_url && (
             <a href={data.booking_url} target="_blank" rel="noopener noreferrer" className="small-caps" style={{ display: 'inline-block', marginTop: 24, borderBottom: '0.5px solid var(--travertine)', paddingBottom: 6 }}>
               Details &rarr;
