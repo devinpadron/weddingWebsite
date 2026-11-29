@@ -105,7 +105,7 @@ function TravelSection() {
       name: 'Fonteverde',
       hours: 'Check-in from 3 PM · check-out by 12 PM',
       steps: [...toStation,
-        <>Take your <B>pre-booked taxi</B> from the station to <B>Fonteverde</B> (Località Terme 1, San Casciano dei Bagni), about a 30 minute drive. Taxis don&rsquo;t wait at the station, so book one of the drivers below in advance.</>,
+        <>Take your <B>pre-booked taxi</B> from the station to <B>Fonteverde</B> (Località Terme 1, San Casciano dei Bagni), roughly a 20 minute drive. Taxis don&rsquo;t wait at the station, so book one of the drivers below in advance.</>,
       ],
     },
   };
