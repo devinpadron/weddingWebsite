@@ -130,7 +130,7 @@ function TravelSection() {
     Naples: [
       ['Naples to Rome', 'Frecciarossa or Italo from Napoli Centrale to Roma Termini: about 40 minutes. Book ahead for the best fares.'],
       ['Rome to Fabro-Ficulle', 'From Roma Termini, a Regionale toward Firenze or Chiusi gets you from Roma Termini to Fabro-Ficulle in about 1 hour 10. Allow 3 to 3.5 hours from Napoli Centrale to SPAO, door to door.'],
-      ['By car', 'From Naples to SPAO: about 350 km and 3 hours to 3 hours 15 on the A1 north, exit Fabro.'],
+      ['By car', 'From Naples to SPAO: about 350 km and 3 hours on the A1 north, exit Fabro.'],
     ],
     Florence: [
       ['Florence to Fabro-Ficulle', 'A direct Regionale from Firenze Santa Maria Novella to Fabro-Ficulle takes about 1 hour 20, with no change needed. They run roughly every 2 hours.'],
@@ -148,7 +148,7 @@ function TravelSection() {
 
   // Drive times from the villa (routing estimates; adjust if Google Maps disagrees).
   const nearby = [
-    { name: 'Orvieto', drive: 'About a 5 to 10 minute drive from SPAO to Orvieto', note: 'A cathedral town on a volcanic cliff. Gothic façade, caves underneath, and a crisp Orvieto Classico.' },
+    { name: 'Orvieto', drive: 'About a 35 to 40 minute drive from SPAO to Orvieto', note: 'A cathedral town on a volcanic cliff. Gothic façade, caves underneath, and a crisp Orvieto Classico.' },
     { name: 'Perugia', drive: 'About a 45 minute drive from SPAO to Perugia', note: 'Umbria’s capital. Medieval streets, a grand piazza, and very good chocolate.' },
     { name: 'Assisi', drive: 'About a 1 hour drive from SPAO to Assisi', note: 'The hill town of St. Francis, all frescoes and valley views.' },
   ];
@@ -372,7 +372,7 @@ function TravelSection() {
                   <tr><th>From</th><th>By train</th><th>By car</th></tr>
                   <tr><td>{AIRPORT}</td><td>2 hours, change at Roma Termini or Roma Tiburtina</td><td>About 1&frac12; hours (185 km)</td></tr>
                   <tr><td>Rome (Termini)</td><td>About 1 hour 10, direct Regionale</td><td>About 1 hour 15 (155 km)</td></tr>
-                  <tr><td>Naples</td><td>2.5 to 3 hours, change at Roma Termini</td><td>3 to 3.25 hours (350 km)</td></tr>
+                  <tr><td>Naples</td><td>2.5 to 3 hours, change at Roma Termini</td><td>About 3 hours (350 km)</td></tr>
                   <tr><td>Florence</td><td>About 1 hour 20, direct Regionale</td><td>About 1 hour 15 (150 km)</td></tr>
                   <tr><td>Milan</td><td>3.5 to 4.5 hours, change at Florence</td><td>About 4 hours (445 km)</td></tr>
                 </tbody>
