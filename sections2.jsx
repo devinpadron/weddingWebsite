@@ -423,8 +423,9 @@ const fmtDate = (iso) => {
 };
 
 const CONTACT_EMAIL = 'samanthaanddevin2027@gmail.com';
-// Fonteverde 15% discount code. Leave empty until we have it; the page then says "coming soon".
-const FONTEVERDE_CODE = '';
+// The Fonteverde discount code is NOT stored here (this repo and its JS are public). The lookup
+// returns it as data.discount_code, only for off-site guests; it lives in public.private_settings.
+const FONTEVERDE_URL = 'https://www.fonteverdespa.com/en/';
 
 /* Room payment for on-site guests. The link is a Stripe Payment Link pasted in Admin. */
 function RoomPayment({ data }) {
@@ -651,17 +652,27 @@ function StaySection() {
                 a thermal spa resort in San Casciano dei Bagni, just over the Tuscan border. It&rsquo;s about 13 km from the villa,
                 roughly a 20 minute drive, set in the secluded, calm Tuscan hills.
               </p>
-              <p style={{ marginTop: 14, fontSize: 15, lineHeight: 1.8, color: 'var(--umber)', maxWidth: 560 }}>
-                We have a <strong style={{ fontWeight: 500, color: 'var(--espresso)' }}>15% coupon code</strong> for this location, but you are free to stay wherever you would like.{' '}
-                {FONTEVERDE_CODE
-                  ? <>Use code <strong style={{ fontWeight: 500, color: 'var(--espresso)', letterSpacing: '0.08em' }}>{FONTEVERDE_CODE}</strong> when you book.</>
-                  : 'The code is coming soon; check back here before you book.'}
-              </p>
+              {data.discount_code ? (
+                <div style={{ marginTop: 24, padding: '22px 24px', border: '0.5px solid var(--hairline)', background: 'rgb(255 252 245 / 45%)', maxWidth: 560 }}>
+                  <span className="micro" style={{ display: 'block', marginBottom: 8, fontVariantNumeric: 'lining-nums' }}>Your 15% discount code</span>
+                  <span className="serif-italic" style={{ display: 'block', fontSize: 30, color: 'var(--espresso)', letterSpacing: '0.06em' }}>{data.discount_code}</span>
+                  <p style={{ margin: '12px 0 0', fontSize: 15, lineHeight: 1.8, color: 'var(--umber)' }}>
+                    Enter it when you book at <a href={FONTEVERDE_URL} target="_blank" rel="noopener noreferrer" style={{ borderBottom: '0.5px solid var(--travertine)' }}>fonteverdespa.com</a> for
+                    15% off your stay from June 1st to 4th, 2027. The discount is available until <strong style={{ fontWeight: 500, color: 'var(--espresso)' }}>April 30th, 2027</strong>, or
+                    until rooms run out, so book early. You&rsquo;re also free to stay wherever you would like.
+                  </p>
+                </div>
+              ) : (
+                <p style={{ marginTop: 14, fontSize: 15, lineHeight: 1.8, color: 'var(--umber)', maxWidth: 560 }}>
+                  We have a <strong style={{ fontWeight: 500, color: 'var(--espresso)' }}>15% discount code</strong> for this location, but you are free to stay wherever you would like.
+                  The code is coming soon; check back here before you book.
+                </p>
+              )}
               <p style={{ marginTop: 14, fontSize: 15, lineHeight: 1.8, color: 'var(--umber)', maxWidth: 560 }}>
                 Book directly with the hotel. Località Terme 1, 53040 San Casciano dei Bagni (SI) · <a href="tel:+39057857241" style={{ borderBottom: '0.5px solid var(--travertine)' }}>+39 0578 57241</a>
               </p>
               <a
-                href={data.booking_url || 'https://fonteverdespa.com/en/'}
+                href={data.booking_url || FONTEVERDE_URL}
                 target="_blank" rel="noopener noreferrer"
                 className="small-caps"
                 style={{ display: 'inline-block', marginTop: 28, background: 'var(--espresso)', color: 'var(--parchment)', padding: '14px 32px', letterSpacing: '0.28em' }}
