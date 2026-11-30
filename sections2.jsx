@@ -187,8 +187,8 @@ function TravelSection() {
             <a className="ink-link" href="#travel-directions">Train &amp; taxi details</a>
           </section>
           <section>
-            <p className="wedding-eyebrow">Settle in</p>
-            <h2>Our home in Umbria</h2>
+            <p className="wedding-eyebrow">Check in</p>
+            <h2>Your stay in Umbria</h2>
             <p>SPAO Borgo San Pietro Aquaeortus on site, or Fonteverde off site.</p>
             <a className="ink-link" href="/stay/">Explore your stay</a>
           </section>
