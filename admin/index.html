@@ -330,6 +330,64 @@ function Lookups({ pw }) {
   );
 }
 
+const device = (ua) => {
+  if (!ua) return '';
+  if (/iPhone/.test(ua)) return 'iPhone';
+  if (/iPad/.test(ua)) return 'iPad';
+  if (/Android/.test(ua)) return 'Android';
+  if (/Macintosh/.test(ua)) return 'Mac';
+  if (/Windows/.test(ua)) return 'Windows';
+  return 'Other';
+};
+
+function Visitors({ pw }) {
+  const [rows, setRows] = useState(null);
+  const [err, setErr] = useState('');
+  const [view, setView] = useState('people');
+  useEffect(() => { rpc('admin_site_entries', { pw }).then(setRows).catch((e) => setErr(e.message)); }, []);
+  if (err) return <p className="err">{err}</p>;
+  if (!rows) return <p className="muted">Loading…</p>;
+  const ok = rows.filter((r) => r.success);
+  const failed = rows.length - ok.length;
+  // One line per name (case-insensitive) that got in; rows arrive newest first.
+  const people = new Map();
+  for (const r of ok) {
+    const k = r.visitor_name.trim().toLowerCase();
+    const p = people.get(k);
+    if (!p) people.set(k, { name: r.visitor_name, last: r.entered_at, first: r.entered_at, count: 1, device: device(r.user_agent) });
+    else { p.first = r.entered_at; p.count++; }
+  }
+  const list = [...people.values()].sort((a, b) => a.name.localeCompare(b.name));
+  return (
+    <>
+      <div className="row" style={{ marginBottom: 14 }}>
+        <span className="muted">{people.size} people signed in · {ok.length} entries · {failed} wrong-password attempts</span>
+        <button className={'btn' + (view === 'people' ? '' : ' ghost')} onClick={() => setView('people')}>By person</button>
+        <button className={'btn' + (view === 'log' ? '' : ' ghost')} onClick={() => setView('log')}>Full log</button>
+      </div>
+      {view === 'people' ? (
+        <div className="wrap"><table>
+          <thead><tr><th>Name entered</th><th>First visit</th><th>Latest visit</th><th>Times</th><th>Device</th></tr></thead>
+          <tbody>{list.map((p) => (
+            <tr key={p.name}><td>{p.name}</td><td style={{ whiteSpace: 'nowrap' }}>{fmt(p.first)}</td><td style={{ whiteSpace: 'nowrap' }}>{fmt(p.last)}</td><td>{p.count}</td><td>{p.device}</td></tr>
+          ))}</tbody>
+        </table></div>
+      ) : (
+        <div className="wrap"><table>
+          <thead><tr><th>When</th><th>Name entered</th><th>Password</th><th>Device</th></tr></thead>
+          <tbody>{rows.map((r) => (
+            <tr key={r.id}>
+              <td style={{ whiteSpace: 'nowrap' }}>{fmt(r.entered_at)}</td><td>{r.visitor_name}</td>
+              <td style={r.success ? null : { color: '#9B3A3A' }}>{r.success ? 'correct' : 'wrong'}</td><td>{device(r.user_agent)}</td>
+            </tr>
+          ))}</tbody>
+        </table></div>
+      )}
+      {rows.length === 0 && <p className="muted" style={{ marginTop: 14 }}>No one has signed in since tracking started.</p>}
+    </>
+  );
+}
+
 function Password({ pw, onChanged }) {
   const [np, setNp] = useState('');
   const [msg, setMsg] = useState('');
@@ -352,7 +410,7 @@ function App() {
   const [pw, setPw] = useState(() => sessionStorage.getItem('admin_pw') || '');
   const [tab, setTab] = useState('rsvps');
   if (!pw) return <Login onOk={setPw} />;
-  const tabs = [['rsvps', 'RSVPs'], ['rooms', 'Rooms & codes'], ['passports', 'Passports'], ['lookups', 'Code lookups'], ['password', 'Password']];
+  const tabs = [['rsvps', 'RSVPs'], ['rooms', 'Rooms & codes'], ['visitors', 'Site visitors'], ['passports', 'Passports'], ['lookups', 'Code lookups'], ['password', 'Password']];
   return (
     <>
       <div className="row" style={{ justifyContent: 'space-between' }}>
@@ -362,6 +420,7 @@ function App() {
       <div className="tabs">{tabs.map(([k, l]) => <button key={k} className={'tab' + (tab === k ? ' on' : '')} onClick={() => setTab(k)}>{l}</button>)}</div>
       {tab === 'rsvps' && <Rsvps key="r" pw={pw} />}
       {tab === 'rooms' && <Rooms key="m" pw={pw} />}
+      {tab === 'visitors' && <Visitors key="v" pw={pw} />}
       {tab === 'passports' && <Passports key="p" pw={pw} />}
       {tab === 'lookups' && <Lookups key="l" pw={pw} />}
       {tab === 'password' && <Password pw={pw} onChanged={setPw} />}

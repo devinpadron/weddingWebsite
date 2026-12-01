@@ -4,13 +4,16 @@
   // publishable key below is safe to embed in client code by design.
   const SUPABASE_URL = 'https://yiuglondgjbgyqfoqunz.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_ot6gkuv71siQwCe6dd4A0A_1ANgCQi2';
-  const STORAGE_KEY   = 'wedding_invited_v2';
+  const STORAGE_KEY   = 'wedding_invited_v3';
   const NAME_KEY      = 'wedding_visitor_name';
 
   // Paste your Google Apps Script web-app URL here. Format:
   //   https://script.google.com/macros/s/AKfycb.../exec
   // Leave as '' to skip logging (useful for local testing).
   const LOG_URL = 'https://script.google.com/macros/s/AKfycbzprcwUmXySggq0FRa6xhv2G-zfYgStW8XdSTeLGLWXIgqh84KaDVqxLyd-BELb1TiP/exec';
+
+  // Old unlock flag from before everyone was asked to sign in again.
+  try { localStorage.removeItem('wedding_invited_v2'); } catch (e) {}
 
   if (document.documentElement.classList.contains('gate-unlocked')) return;
 
@@ -28,7 +31,7 @@
     if (stored && nameInput) nameInput.value = stored;
   } catch (e) {}
 
-  async function passwordMatches(pw) {
+  async function passwordMatches(pw, name) {
     const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/check_site_password', {
       method: 'POST',
       headers: {
@@ -36,7 +39,7 @@
         'apikey': SUPABASE_KEY,
         'Authorization': 'Bearer ' + SUPABASE_KEY,
       },
-      body: JSON.stringify({ attempt: pw }),
+      body: JSON.stringify({ attempt: pw, visitor_name: name, user_agent: navigator.userAgent }),
     });
     if (!res.ok) throw new Error('rpc ' + res.status);
     return await res.json() === true;
@@ -85,7 +88,7 @@
 
     let ok = false;
     try {
-      ok = await passwordMatches(pw);
+      ok = await passwordMatches(pw, name);
     } catch (e) {
       reject();  // network/RPC error → treat as failed attempt
       return;
