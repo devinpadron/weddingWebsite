@@ -7,11 +7,6 @@
   const STORAGE_KEY   = 'wedding_invited_v3';
   const NAME_KEY      = 'wedding_visitor_name';
 
-  // Paste your Google Apps Script web-app URL here. Format:
-  //   https://script.google.com/macros/s/AKfycb.../exec
-  // Leave as '' to skip logging (useful for local testing).
-  const LOG_URL = 'https://script.google.com/macros/s/AKfycbzprcwUmXySggq0FRa6xhv2G-zfYgStW8XdSTeLGLWXIgqh84KaDVqxLyd-BELb1TiP/exec';
-
   // Old unlock flag from before everyone was asked to sign in again.
   try { localStorage.removeItem('wedding_invited_v2'); } catch (e) {}
 
@@ -51,24 +46,6 @@
     el.classList.add('shake');
   }
 
-  function log(payload) {
-    if (!LOG_URL) return;
-    try {
-      navigator.sendBeacon(LOG_URL, JSON.stringify(payload));
-    } catch (e) {}
-  }
-  // Expose so other scripts on the page (e.g. RSVP) can log via the same URL.
-  window.weddingLog = log;
-
-  function logVisit(name) {
-    log({
-      type: 'visit',
-      name: name,
-      userAgent: navigator.userAgent,
-      referrer: document.referrer,
-    });
-  }
-
   function reject() {
     errMsg.classList.remove('invisible');
     shake(pwInput);
@@ -100,8 +77,6 @@
 
     try { localStorage.setItem(STORAGE_KEY, '1');   } catch (e) {}
     try { localStorage.setItem(NAME_KEY, name);     } catch (e) {}
-
-    logVisit(name);
 
     document.documentElement.classList.add('gate-unlocking');
     gate.classList.add('hidden');

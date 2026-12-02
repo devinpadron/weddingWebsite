@@ -18,6 +18,7 @@ function Home() {
           <a href="/schedule/#june-1"><span className="wedding-eyebrow">June 1</span><em>Benvenuti</em></a>
           <a href="/schedule/#june-2"><span className="wedding-eyebrow">June 2</span><em>The wedding</em></a>
           <a href="/schedule/#june-3"><span className="wedding-eyebrow">June 3</span><em>Un giorno in più</em></a>
+          <a href="/schedule/#june-4"><span className="wedding-eyebrow">June 4</span><em>Arrivederci</em></a>
         </div>
         <a className="ink-link" href="/schedule/">The weekend</a>
       </section>

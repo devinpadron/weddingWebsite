@@ -175,10 +175,10 @@
 
 .home-dates {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.65rem;
   margin: 2rem auto 1.3rem;
-  max-width: 50rem;
+  max-width: 60rem;
 }
 
 .home-dates a { display: grid; gap: 0.25rem; }
@@ -541,6 +541,7 @@ textarea.letter-input { resize: vertical; }
 
   .home-hero::before { opacity: 0.48; }
   .home-hero h1 { font-size: clamp(2.6rem, 13vw, 4.35rem); }
+  .home-dates { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1.4rem; }
   .home-dates .wedding-eyebrow { letter-spacing: 0.09em; }
   .home-weekend-note { text-align: center; }
   .home-umbria-text::before, .home-umbria-text::after { opacity: 0.46; }

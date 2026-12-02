@@ -454,9 +454,20 @@ function RequiredSteps({ data, passports }) {
     <div style={{ marginTop: 32, padding: 'clamp(22px, 4vw, 32px)', border: '1px solid var(--espresso)', background: 'rgb(255 252 245 / 55%)', maxWidth: 640 }}>
       <p className="micro" style={{ marginBottom: 8 }}>Before you arrive</p>
       <h3 className="serif-italic" style={{ fontSize: 30, margin: 0, color: 'var(--espresso)', lineHeight: 1.15 }}>Two things are required to hold your room</h3>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'clamp(16px, 3vw, 24px)', marginTop: 20, paddingTop: 20, borderTop: '0.5px solid var(--hairline)' }}>
+        <div aria-hidden="true" style={{ flex: 'none', width: 78, textAlign: 'center', border: '0.5px solid var(--espresso)', padding: '8px 0 9px', fontVariantNumeric: 'lining-nums' }}>
+          <span className="micro" style={{ display: 'block', color: 'var(--espresso)' }}>April</span>
+          <span className="serif-italic" style={{ display: 'block', fontSize: 40, lineHeight: 1, color: 'var(--espresso)', margin: '2px 0' }}>2</span>
+          <span className="micro" style={{ display: 'block' }}>2027</span>
+        </div>
+        <p style={{ margin: 0, fontSize: 15, lineHeight: 1.7, color: 'var(--umber)' }}>
+          <span style={{ color: 'var(--espresso)' }}>Please complete both by April 2nd, 2027.</span>{' '}
+          Rooms still missing a payment or a passport after that date are forfeited.
+        </p>
+      </div>
       <ol style={{ listStyle: 'none', margin: '12px 0 0', padding: 0 }}>
-        {item(1, 'Pay for your room', paid ? 'Thank you, your payment is in.' : 'Your room at the villa is confirmed once it\u2019s paid.', paid, paid ? 'Paid' : 'Required', '#stay-payment', 'Pay now')}
-        {item(2, 'Upload a passport for each guest', 'The villa\u2019s front desk requires passport information for everyone staying on site.' + (hasPassports ? ' Received so far: ' + passports.join(', ') + '. Add anyone still missing.' : ''), false, hasPassports ? passports.length + ' received' : 'Required', '#stay-passport', hasPassports ? 'Add another' : 'Upload passports')}
+        {item(1, 'Pay for your room', paid ? 'Thank you, your payment is in.' : 'Your room at the villa is confirmed once it\u2019s paid.', paid, paid ? 'Paid' : 'Due April 2', '#stay-payment', 'Pay now')}
+        {item(2, 'Upload a passport for each guest', 'The villa\u2019s front desk requires passport information for everyone staying on site.' + (hasPassports ? ' Received so far: ' + passports.join(', ') + '. Add anyone still missing.' : ''), false, hasPassports ? passports.length + ' received' : 'Due April 2', '#stay-passport', hasPassports ? 'Add another' : 'Upload passports')}
       </ol>
     </div>
   );
@@ -471,7 +482,7 @@ function RoomPayment({ data }) {
     : null;
   return (
     <div id="stay-payment" style={{ marginTop: 36, padding: 'clamp(24px, 4vw, 36px)', border: '0.5px solid var(--hairline)', background: 'rgba(200, 184, 154, 0.16)', scrollMarginTop: 24 }}>
-      <p className="micro" style={{ marginBottom: 10 }}>Step 1 · Required · Your room at San Pietro Aquaeortus</p>
+      <p className="micro" style={{ marginBottom: 10 }}>Step 1 · Due April 2nd · Your room</p>
       {data.room_price && (
         <p className="serif-italic" style={{ fontSize: 34, margin: 0, color: 'var(--espresso)', lineHeight: 1.1 }}>{data.room_price}</p>
       )}
@@ -485,7 +496,7 @@ function RoomPayment({ data }) {
         <p style={{ margin: '14px 0 0', fontSize: 15, lineHeight: 1.7, color: 'var(--umber)' }}>Payment details are coming soon.</p>
       )}
       <p style={{ margin: '16px 0 0', fontSize: 13, lineHeight: 1.7, color: 'var(--umber)', maxWidth: 520 }}>
-        This covers your stay for the wedding nights. Samantha &amp; Devin collect the payment and pay the villa on everyone&rsquo;s behalf.
+        This covers your stay for the wedding nights. Samantha &amp; Devin collect the payment and pay the villa on everyone&rsquo;s behalf. Payment is non-refundable.
       </p>
     </div>
   );
@@ -524,7 +535,7 @@ function PassportUpload({ code, names, setNames }) {
   const ready = name.trim() && file && !busy;
   return (
     <div id="stay-passport" style={{ marginTop: 36, paddingTop: 32, borderTop: '0.5px solid var(--hairline)', scrollMarginTop: 24 }}>
-      <p className="micro" style={{ marginBottom: 10 }}>Step 2 · Required · For the front desk</p>
+      <p className="micro" style={{ marginBottom: 10 }}>Step 2 · Due April 2nd · For the front desk</p>
       <h3 className="serif-italic" style={{ fontSize: 28, margin: 0, color: 'var(--espresso)', lineHeight: 1.15 }}>Passport information</h3>
       <p style={{ marginTop: 14, fontSize: 15, lineHeight: 1.8, color: 'var(--umber)', maxWidth: 560 }}>
         The villa&rsquo;s front desk <strong style={{ fontWeight: 500, color: 'var(--espresso)' }}>requires</strong> passport information for every guest staying on site. Please upload a clear photo of the

@@ -346,7 +346,6 @@
 <script>
   (function () {
     const RSVP_KEY  = 'wedding_rsvp_v1';
-    const NAME_KEY  = 'wedding_visitor_name';
     const MESSAGES = {
       intends: 'We are so excited at the thought of celebrating together in Italy. We cannot wait to share more details with you soon.',
       not_attending: 'Thank you so much for letting us know at this stage. We completely understand and are so grateful for your love and support.'
@@ -389,13 +388,6 @@
           });
 
           try { localStorage.setItem(RSVP_KEY, value); } catch (e) {}
-
-          let name = '';
-          try { name = localStorage.getItem(NAME_KEY) || ''; } catch (e) {}
-
-          if (typeof window.weddingLog === 'function') {
-            window.weddingLog({ type: 'rsvp', name: name, rsvp: value });
-          }
 
           showMessage(value);
         });
