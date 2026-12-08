@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="../gate.css"/>
   <script>
     try {
-      if (localStorage.getItem('wedding_invited_v3') === '1') {
+      if (localStorage.getItem('wedding_savethedate_unlocked') === '1') {
         document.documentElement.classList.add('gate-unlocked');
       }
     } catch (e) {}
@@ -205,7 +205,7 @@
 </head>
 <body>
 
-<div id="passcode-gate">
+<div id="passcode-gate" data-gate="savethedate">
   <span class="lock-eyebrow">A private invitation</span>
   <!-- <img class="lock-names-img" src="../names.png" alt="Samantha &amp; Devin"/> -->
   <div class="lock-rule"></div>

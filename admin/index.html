@@ -374,10 +374,10 @@ function Visitors({ pw }) {
         </table></div>
       ) : (
         <div className="wrap"><table>
-          <thead><tr><th>When</th><th>Name entered</th><th>Password</th><th>Device</th></tr></thead>
+          <thead><tr><th>When</th><th>Page</th><th>Name entered</th><th>Password</th><th>Device</th></tr></thead>
           <tbody>{rows.map((r) => (
             <tr key={r.id}>
-              <td style={{ whiteSpace: 'nowrap' }}>{fmt(r.entered_at)}</td><td>{r.visitor_name}</td>
+              <td style={{ whiteSpace: 'nowrap' }}>{fmt(r.entered_at)}</td><td>{r.gate === 'savethedate' ? 'Save the date' : 'Site'}</td><td>{r.visitor_name}</td>
               <td style={r.success ? null : { color: '#9B3A3A' }}>{r.success ? 'correct' : 'wrong'}</td><td>{device(r.user_agent)}</td>
             </tr>
           ))}</tbody>

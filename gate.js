@@ -4,7 +4,6 @@
   // publishable key below is safe to embed in client code by design.
   const SUPABASE_URL = 'https://yiuglondgjbgyqfoqunz.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_ot6gkuv71siQwCe6dd4A0A_1ANgCQi2';
-  const STORAGE_KEY   = 'wedding_invited_v3';
   const NAME_KEY      = 'wedding_visitor_name';
 
   // Old unlock flag from before everyone was asked to sign in again.
@@ -14,6 +13,11 @@
 
   const gate      = document.getElementById('passcode-gate');
   if (!gate) return;
+
+  // <div id="passcode-gate" data-gate="savethedate"> checks the save-the-date
+  // password and remembers that unlock separately from the main site.
+  const GATE        = gate.dataset.gate === 'savethedate' ? 'savethedate' : 'site';
+  const STORAGE_KEY = GATE === 'savethedate' ? 'wedding_savethedate_unlocked' : 'wedding_invited_v3';
 
   const nameInput = gate.querySelector('.name-input');
   const pwInput   = gate.querySelector('.pw-input');
@@ -34,7 +38,7 @@
         'apikey': SUPABASE_KEY,
         'Authorization': 'Bearer ' + SUPABASE_KEY,
       },
-      body: JSON.stringify({ attempt: pw, visitor_name: name, user_agent: navigator.userAgent }),
+      body: JSON.stringify({ attempt: pw, visitor_name: name, user_agent: navigator.userAgent, gate: GATE }),
     });
     if (!res.ok) throw new Error('rpc ' + res.status);
     return await res.json() === true;
