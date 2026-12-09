@@ -82,21 +82,23 @@ function TravelSection() {
   const [stay, setStay] = useState2('onsite');
 
   const B = ({ children }) => <strong style={{ fontWeight: 500, color: 'var(--espresso)' }}>{children}</strong>;
-  // Airport to Fabro-Ficulle is the same for everyone; only the last leg differs.
-  const toStation = [
+  // Airport to the station is the same for everyone; only the station and the last leg differ.
+  // SPAO guests get off at Fabro-Ficulle; Fonteverde guests ride on to Chiusi-Chianciano Terme
+  // (the hotel's recommendation), a little further up the same line.
+  const toStation = (station, getOff) => [
     <>Fly into <B>{AIRPORT}</B>. Aim to land on Tuesday, June 1st or, better, a day or two before.</>,
     <>Follow the signs to the <B>train station</B> inside the airport.</>,
-    <>Buy <B>one ticket</B>, directly from <B>Fiumicino Aeroporto</B> to <B>Fabro-Ficulle</B>. Use the Trenitalia app, trenitalia.com, or the machines in the station (they have an English option).</>,
+    <>Buy <B>one ticket</B>, directly from <B>Fiumicino Aeroporto</B> to <B>{station}</B>. Use the Trenitalia app, trenitalia.com, or the machines in the station (they have an English option).</>,
     <>You might have to <B>change trains in Rome</B>, at either <B>Roma Termini</B> or <B>Roma Tiburtina</B>. Your ticket tells you which one.</>,
     <>Look for the <B>train number</B> on your ticket, then find that number on the departures board to see exactly which track (<em>binario</em>) it leaves from.</>,
-    <>Get off at <B>Fabro-Ficulle</B>. Most apps will send you to Orvieto. Ignore them: Fabro-Ficulle is closer to both places.</>,
+    getOff,
   ];
   const stays = {
     onsite: {
       tab: 'On site · SPAO',
       name: 'SPAO Borgo San Pietro Aquaeortus',
       hours: 'Check-in Tuesday, June 1st, 2–5 PM · check-out Friday, June 4th, by 11 AM',
-      steps: [...toStation,
+      steps: [...toStation('Fabro-Ficulle', <>Get off at <B>Fabro-Ficulle</B>. Most apps will send you to Orvieto. Ignore them: Fabro-Ficulle is closer to the villa.</>),
         <>Take your <B>pre-booked taxi</B> from the station to SPAO, a 20 to 25 minute drive. Taxis don&rsquo;t wait at the station, so book one of the drivers below in advance.</>,
       ],
     },
@@ -104,9 +106,11 @@ function TravelSection() {
       tab: 'Off site · Fonteverde',
       name: 'Fonteverde',
       hours: 'Check-in from 3 PM · check-out by 12 PM',
-      steps: [...toStation,
-        <>Take your <B>pre-booked taxi</B> from the station to <B>Fonteverde</B> (Località Terme 1, San Casciano dei Bagni), roughly a 20 minute drive. Taxis don&rsquo;t wait at the station, so book one of the drivers below in advance.</>,
+      steps: [...toStation('Chiusi-Chianciano Terme', <>Get off at <B>Chiusi-Chianciano Terme</B>. It&rsquo;s the best station for Fonteverde, a little further along the line than Fabro-Ficulle.</>),
+        <>Take a <B>taxi</B> from the station to <B>Fonteverde</B> (Località Terme 1, San Casciano dei Bagni). Taxis are easy to find at Chiusi-Chianciano Terme, or you can ask Fonteverde to arrange <B>private transportation</B> for you (<a href="tel:+39057857241" style={{ borderBottom: '0.5px solid var(--travertine)' }}>+39 0578 57241</a>).</>,
       ],
+      // Fonteverde's own directions for guests renting a car in Rome.
+      drive: <>Renting a car in Rome? Take the <B>A1</B> highway (your GPS will know the way) and exit at <B>Fabro</B>. At the end of the exit, <B>turn left, even if your GPS says right</B>. Once you&rsquo;ve turned left, your GPS will recalculate the quickest route to Fonteverde.</>,
     },
   };
   const steps = stays[stay].steps;
@@ -183,7 +187,7 @@ function TravelSection() {
           <section>
             <p className="wedding-eyebrow">Continue</p>
             <h2>By train</h2>
-            <p>Take the train to Fabro-Ficulle and book your onward taxi in advance.</p>
+            <p>Take the train to Fabro-Ficulle for SPAO, or Chiusi-Chianciano Terme for Fonteverde, then a taxi.</p>
             <a className="ink-link" href="#travel-directions">Train &amp; taxi details</a>
           </section>
           <section>
@@ -236,12 +240,18 @@ function TravelSection() {
               </li>
             ))}
           </ol>
+          {stays[stay].drive && (
+            <div style={{ marginTop: 28, padding: '20px 24px', border: '0.5px solid var(--hairline)', background: 'var(--parchment)' }}>
+              <p className="micro" style={{ marginBottom: 10 }}>By car · to Fonteverde</p>
+              <p style={{ margin: 0, fontSize: 16, lineHeight: 1.75, color: 'var(--umber)' }}>{stays[stay].drive}</p>
+            </div>
+          )}
 
           {/* Taxis & drivers */}
           <div className="reveal" style={{ marginTop: 40 }}>
             <p className="micro" style={{ marginBottom: 14 }}>Taxis &amp; drivers · from Fabro-Ficulle</p>
             <p style={{ margin: '0 0 16px', fontSize: 15, lineHeight: 1.8, color: 'var(--umber)' }}>
-              Taxis don&rsquo;t wait at the station, so book one in advance. Any of these can take you to SPAO or Fonteverde:
+              Taxis don&rsquo;t wait at Fabro-Ficulle, so book one in advance. Any of these can take you to SPAO:
             </p>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
               {drivers.map(([n, tel]) => (
@@ -263,7 +273,7 @@ function TravelSection() {
         <p className="micro reveal" style={{ marginBottom: 16 }}>Traveling from</p>
         <h2 className="serif reveal reveal-delay-1" style={h2}>Rome, Naples or Florence</h2>
         <p className="reveal reveal-delay-2" style={{ marginTop: 20, fontSize: 15, lineHeight: 1.8, color: 'var(--umber)', maxWidth: 580 }}>
-          Whichever city you start in, head for Fabro-Ficulle station. Times are approximate, so check Trenitalia before you book.
+          Whichever city you start in, head for Fabro-Ficulle station (or Chiusi-Chianciano Terme, on the same line, if you&rsquo;re staying at Fonteverde). Times are approximate, so check Trenitalia before you book.
         </p>
         <div className="reveal" role="tablist" style={{ display: 'flex', gap: 8, marginTop: 28, flexWrap: 'wrap' }}>
           {Object.keys(origins).map((o) => (
@@ -359,6 +369,7 @@ function TravelSection() {
             <summary>Can I take the train?</summary>
             <div className="answer">
               <p>Yes, and we recommend it. Take the train to <strong>Fabro-Ficulle</strong> station, not Orvieto. Most apps will route you to Orvieto, but Fabro-Ficulle is closer to the villa and on the direct line from Rome and Florence.</p>
+              <p>Staying at <strong>Fonteverde</strong>? Go to <strong>Chiusi-Chianciano Terme</strong> instead. It&rsquo;s the best station for the hotel, and taxis are easy to find there.</p>
               <p>Trains in Italy are easy to understand once you know the basics. See <em>How do trains work in Italy?</em> below for best practices, and schedule a taxi from the station in advance.</p>
             </div>
           </details>
