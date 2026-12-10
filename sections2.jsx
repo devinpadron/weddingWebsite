@@ -600,7 +600,7 @@ function StaySection({ lookupOpen }) {
         <StayLookup />
       ) : (
         <div className="stay-envelope-closed">
-          <img src="/palazzo/envelope-front.jpg" alt="" width="787" height="266" />
+          <img src="/palazzo/stay-envelope-closed.jpg" alt="" width="1542" height="888" />
           <p>Coming Soon</p>
         </div>
       )}
