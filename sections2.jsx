@@ -22,7 +22,7 @@ function ScheduleSection() {
       date: '2027-06-03',
       title: 'Un giorno in più',
       subtitle: 'A late BBQ lunch and drinks by the pool',
-      attire: 'Swimwear chic. Bring a swimsuit and a cover-up. A photographer will be there.',
+      attire: 'Italian disco. A photographer will be there.',
     },
     {
       date: '2027-06-04',
@@ -635,6 +635,7 @@ function StaySection() {
         <p className="wedding-eyebrow">Umbria, Italia / June 1–4, 2027</p>
         <h1 className="wedding-display">Make yourself at home.</h1>
         <p className="wedding-subtitle">A little place in the Italian countryside.</p>
+        <p className="serif-italic" style={{ marginTop: '1.5rem', fontSize: 'clamp(28px, 3.4vw, 38px)', color: 'var(--espresso)' }}>Coming soon!</p>
       </header>
 
       {state !== 'found' && (
