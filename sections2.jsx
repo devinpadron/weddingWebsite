@@ -107,7 +107,7 @@ function TravelSection() {
       name: 'Fonteverde',
       hours: 'Check-in from 3 PM · check-out by 12 PM',
       steps: [...toStation('Chiusi-Chianciano Terme', <>Get off at <B>Chiusi-Chianciano Terme</B>. It&rsquo;s the best station for Fonteverde, a little further along the line than Fabro-Ficulle.</>),
-        <>Take a <B>taxi</B> from the station to <B>Fonteverde</B> (Località Terme 1, San Casciano dei Bagni). Taxis are easy to find at Chiusi-Chianciano Terme, or you can ask Fonteverde to arrange <B>private transportation</B> for you (<a href="tel:+39057857241" style={{ borderBottom: '0.5px solid var(--travertine)' }}>+39 0578 57241</a>).</>,
+        <>Take a <B>taxi</B> from the station to <B>Fonteverde</B> (Località Terme 1, San Casciano dei Bagni). Taxis are easy to find at Chiusi-Chianciano Terme.</>,
       ],
       // Fonteverde's own directions for guests renting a car in Rome.
       drive: <>Renting a car in Rome? Take the <B>A1</B> highway (your GPS will know the way) and exit at <B>Fabro</B>. At the end of the exit, <B>turn left, even if your GPS says right</B>. Once you&rsquo;ve turned left, your GPS will recalculate the quickest route to Fonteverde.</>,
