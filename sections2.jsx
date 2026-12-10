@@ -351,16 +351,9 @@ function TravelSection() {
           </details>
 
           <details className="qa">
-            <summary>Is there a shuttle?</summary>
-            <div className="answer">
-              <p>No. We aren&rsquo;t arranging group transport, so plan to reach the villa by train and taxi, or by rental car. The steps at the top of this page walk you through it.</p>
-            </div>
-          </details>
-
-          <details className="qa">
             <summary>Do I need to rent a car?</summary>
             <div className="answer">
-              <p>We aren&rsquo;t arranging group travel, so a car is the easiest way to come and go. If you do rent, an <strong>International Driving Permit</strong> is required; get one from AAA before you leave. It&rsquo;s super easy, costs about $20, and takes less than 30 minutes at a branch. Bring your driver&rsquo;s license and they&rsquo;ll take your photo there. Book an automatic early, as most rentals in Italy are manual.</p>
+              <p>A car is the easiest way to come and go. If you do rent, an <strong>International Driving Permit</strong> is required; get one from AAA before you leave. It&rsquo;s super easy, costs about $20, and takes less than 30 minutes at a branch. Bring your driver&rsquo;s license and they&rsquo;ll take your photo there. Book an automatic early, as most rentals in Italy are manual.</p>
               <p>If you don&rsquo;t rent a car, book a taxi from Fabro-Ficulle in advance. The numbers are above.</p>
             </div>
           </details>
