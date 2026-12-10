@@ -587,7 +587,41 @@ function PassportUpload({ code, names, setNames }) {
   );
 }
 
-function StaySection() {
+function StaySection({ lookupOpen }) {
+  return (
+    <section id="stay" className="stay-page wedding-frame">
+      <header className="wedding-intro">
+        <p className="wedding-eyebrow">Umbria, Italia / June 1–4, 2027</p>
+        <h1 className="wedding-display">Make yourself at home.</h1>
+        <p className="wedding-subtitle">A little place in the Italian countryside.</p>
+      </header>
+
+      {lookupOpen ? (
+        <StayLookup />
+      ) : (
+        <div className="stay-envelope-closed">
+          <img src="/palazzo/envelope-front.jpg" alt="" width="787" height="266" />
+          <p>Coming Soon</p>
+        </div>
+      )}
+
+      <div className="stay-dates">
+        <div>
+          <span className="wedding-eyebrow">SPAO · on site</span>
+          <em>Check-in June 1 · 2–5 PM</em>
+          <em>Check-out June 4 · by 11 AM</em>
+        </div>
+        <div>
+          <span className="wedding-eyebrow">Fonteverde · off site</span>
+          <em>Check-in from 3 PM</em>
+          <em>Check-out by 12 PM</em>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function StayLookup() {
   const [code, setCode] = useState2('');
   const [state, setState] = useState2('idle'); // idle | loading | found | not_found | error
   const [data, setData] = useState2(null);
@@ -623,14 +657,7 @@ function StaySection() {
   const row = { marginTop: 22 };
 
   return (
-    <section id="stay" className="stay-page wedding-frame">
-      <header className="wedding-intro">
-        <p className="wedding-eyebrow">Umbria, Italia / June 1–4, 2027</p>
-        <h1 className="wedding-display">Make yourself at home.</h1>
-        <p className="wedding-subtitle">A little place in the Italian countryside.</p>
-        <p className="serif-italic" style={{ marginTop: '1.5rem', fontSize: 'clamp(28px, 3.4vw, 38px)', color: 'var(--espresso)' }}>Coming soon!</p>
-      </header>
-
+    <>
       {state !== 'found' && (
         <>
           <div className="stay-envelope">
@@ -752,20 +779,7 @@ function StaySection() {
           </button>
         </div>
       )}
-
-      <div className="stay-dates">
-        <div>
-          <span className="wedding-eyebrow">SPAO · on site</span>
-          <em>Check-in June 1 · 2–5 PM</em>
-          <em>Check-out June 4 · by 11 AM</em>
-        </div>
-        <div>
-          <span className="wedding-eyebrow">Fonteverde · off site</span>
-          <em>Check-in from 3 PM</em>
-          <em>Check-out by 12 PM</em>
-        </div>
-      </div>
-    </section>
+    </>
   );
 }
 
