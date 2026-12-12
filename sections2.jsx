@@ -633,6 +633,52 @@ function StaySection({ lookupOpen }) {
   );
 }
 
+/* RSVPs aren't tied to invitation codes, so "already replied" is remembered per browser:
+   set when an RSVP is sent from here, or when the guest says they replied on another device. */
+const RSVP_SENT_KEY = 'wedding_rsvp_sent';
+const RSVP_NUDGE_SNOOZE_KEY = 'wedding_rsvp_nudge_snoozed'; // "Not now": quiet for the rest of the visit
+const hasReplied = () => { try { return localStorage.getItem(RSVP_SENT_KEY) === '1'; } catch (e) { return false; } };
+const markReplied = () => { try { localStorage.setItem(RSVP_SENT_KEY, '1'); } catch (e) {} };
+
+/* Small pop-up after a stay lookup, for guests who haven't replied yet. */
+function RSVPNudge({ show }) {
+  const openRSVP = useRSVP();
+  const dialog = useRef2(null);
+
+  useEffect2(() => {
+    if (!show || hasReplied()) return;
+    try { if (sessionStorage.getItem(RSVP_NUDGE_SNOOZE_KEY) === '1') return; } catch (e) {}
+    // A moment after the result appears, so the guest sees their stay first.
+    const timer = setTimeout(() => { if (dialog.current && !dialog.current.open) dialog.current.showModal(); }, 900);
+    return () => clearTimeout(timer);
+  }, [show]);
+
+  const close = (snooze) => {
+    if (snooze) { try { sessionStorage.setItem(RSVP_NUDGE_SNOOZE_KEY, '1'); } catch (e) {} }
+    dialog.current.close();
+  };
+
+  return (
+    <dialog
+      ref={dialog}
+      className="reply-dialog rsvp-nudge"
+      aria-labelledby="rsvp-nudge-title"
+      onCancel={() => close(true)}
+      onClick={(event) => { if (event.target === event.currentTarget) close(true); }}
+    >
+      <div className="rsvp-nudge-paper">
+        <button type="button" aria-label="Close" className="reply-close" onClick={() => close(true)}>×</button>
+        <h2 id="rsvp-nudge-title">Have you replied yet?</h2>
+        <p>Please RSVP by <strong>January 15, 2027</strong> so we can plan for you.</p>
+        <div className="rsvp-nudge-actions">
+          <button type="button" className="ink-link" onClick={() => { close(true); openRSVP(); }}>RSVP now</button>
+          <button type="button" className="ink-link" onClick={() => { markReplied(); close(false); }}>I&rsquo;ve already replied</button>
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
 function StayLookup() {
   const [code, setCode] = useState2('');
   const [state, setState] = useState2('idle'); // idle | loading | found | not_found | error
@@ -782,6 +828,7 @@ function StayLookup() {
               Details &rarr;
             </a>
           )}
+          <RSVPNudge show={state === 'found'} />
           <button
             onClick={() => { setState('idle'); setCode(''); setData(null); }}
             className="small-caps"
@@ -856,6 +903,7 @@ function RSVPModal({ open, onClose }) {
         }),
       });
       if (!res.ok) throw new Error('RSVP submission failed');
+      markReplied();
       setSubmitted(true);
     } catch (error) {
       setSubmitError('Something went wrong. Please try again.');

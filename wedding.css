@@ -551,6 +551,12 @@ textarea.letter-input { resize: vertical; }
 .reply-error { margin: 0; color: #8c302a; }
 .reply-success { text-align: center; padding-block: clamp(1.5rem, 6vw, 4rem); }
 .reply-success h2 { margin-top: 1rem; font: italic 400 clamp(2rem, 4vw, 3rem)/1 var(--display-font); }
+.rsvp-nudge { width: min(calc(100% - 2rem), 26rem); }
+.rsvp-nudge-paper { position: relative; padding: 2rem clamp(1.25rem, 5vw, 2rem) 1.6rem; text-align: center; }
+.rsvp-nudge .reply-close { position: absolute; top: 0.4rem; right: 0.5rem; }
+.rsvp-nudge h2 { margin: 0 0 0.6rem; font: italic 400 clamp(1.8rem, 6vw, 2.3rem)/1.1 var(--display-font); }
+.rsvp-nudge p { margin: 0; font-size: 1.05rem; line-height: 1.6; }
+.rsvp-nudge-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem 1.75rem; margin-top: 1.3rem; }
 
 @media (max-width: 650px) {
   :root { --nav-height: 3.75rem; }
