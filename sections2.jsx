@@ -584,6 +584,19 @@ function PassportUpload({ code, names, setNames }) {
   );
 }
 
+/* Shown on the Stay page and the RSVP form: guests without a passport need to apply early. */
+function PassportNotice({ newTab }) {
+  // In the RSVP form the link opens a new tab, so a half-filled reply isn't lost.
+  const tab = newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+  return (
+    <aside className="passport-notice">
+      <p className="wedding-eyebrow">Passport required</p>
+      <p>A passport is required to enter Italy. If you plan on joining us and don&rsquo;t have one yet, please apply as soon as possible, as it can take at least three months to arrive.</p>
+      <p><a className="ink-link" href="/faq/#passport" {...tab}>How to get a passport</a></p>
+    </aside>
+  );
+}
+
 function StaySection({ lookupOpen }) {
   return (
     <section id="stay" className="stay-page wedding-frame">
@@ -592,6 +605,8 @@ function StaySection({ lookupOpen }) {
         <h1 className="wedding-display">Make yourself at home.</h1>
         <p className="wedding-subtitle">A little place in the Italian countryside.</p>
       </header>
+
+      <PassportNotice />
 
       {lookupOpen ? (
         <StayLookup />
@@ -911,6 +926,7 @@ function RSVPModal({ open, onClose }) {
                       <label><input type="radio" name="attending" checked={attending} onChange={() => setField('attending', 'yes')} />Joyfully, yes</label>
                       <label><input type="radio" name="attending" checked={data.attending === 'no'} onChange={() => setField('attending', 'no')} />Regretfully, no</label>
                     </fieldset>
+                    <PassportNotice newTab />
                   </>
                 )}
 
