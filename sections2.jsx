@@ -477,13 +477,10 @@ function RequiredSteps({ data, passports }) {
   );
 }
 
-/* Room payment for on-site guests. The link is a Stripe Payment Link pasted in Admin. */
+/* Room payment for on-site guests. The link is a PayPal invoice link pasted in Admin, used as is. */
 function RoomPayment({ data }) {
   if (!data.room_price && !data.payment_url) return null;
-  const ref = String(data.code || '').replace(/[^A-Za-z0-9_-]/g, '');
-  const href = data.payment_url
-    ? data.payment_url + (data.payment_url.includes('?') ? '&' : '?') + 'client_reference_id=' + encodeURIComponent(ref)
-    : null;
+  const href = data.payment_url || null;
   return (
     <div id="stay-payment" style={{ marginTop: 36, padding: 'clamp(24px, 4vw, 36px)', border: '0.5px solid var(--hairline)', background: 'rgba(200, 184, 154, 0.16)', scrollMarginTop: 24 }}>
       <p className="micro" style={{ marginBottom: 10 }}>Step 1 · Due April 2nd · Your room</p>

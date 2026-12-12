@@ -35,7 +35,9 @@
   .cards { display: grid; gap: 16px; }
   h2.group { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-style: italic; font-size: 30px; margin: 40px 0 14px; padding-bottom: 10px; border-bottom: 0.5px solid var(--hairline); display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
   h2.group span { font-family: 'Jost', sans-serif; font-style: normal; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--umber); font-weight: 400; }
-  .card { background: #fff; border: 0.5px solid var(--hairline); padding: 22px 24px; }
+  .card { background: #fff; border: 0.5px solid var(--hairline); padding: 22px 24px; transition: border-color 0.4s, box-shadow 0.4s; }
+  .card.just-saved { border-color: #B9CBAE; box-shadow: 0 0 0 3px #E3EBDD; }
+  .saved { color: #2F4A27; font-size: 13px; }
   .card.new { background: rgba(200, 184, 154, 0.18); border-style: dashed; }
   .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
   .card-code { font-family: 'Cormorant Garamond', serif; font-size: 28px; line-height: 1; margin: 0; letter-spacing: 0.04em; }
@@ -65,7 +67,7 @@
 <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
 <script type="text/babel">
-const { useState, useEffect } = React;
+const { useState, useEffect, useRef } = React;
 const SB_URL = 'https://yiuglondgjbgyqfoqunz.supabase.co';
 const SB_KEY = 'sb_publishable_ot6gkuv71siQwCe6dd4A0A_1ANgCQi2';
 
@@ -149,7 +151,7 @@ function Rsvps({ pw }) {
 
 const EMPTY = { code: '', guest_name: '', accommodation_type: 'villa', property_name: '', room_detail: '', check_in: '2027-06-01', check_out: '2027-06-04', notes: '', booking_url: '', room_price: '', payment_url: '', paid_at: null };
 
-function RoomRow({ r, pw, onSaved, onDeleted, isNew }) {
+function RoomRow({ r, pw, onSaved, onDeleted, isNew, justSaved }) {
   const [v, setV] = useState({ ...r, paid: !!r.paid_at });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -162,7 +164,7 @@ function RoomRow({ r, pw, onSaved, onDeleted, isNew }) {
         p_room: v.room_detail, p_check_in: v.check_in || null, p_check_out: v.check_out || null, p_notes: v.notes, p_booking_url: v.booking_url,
       });
       await rpc('admin_set_payment', { pw, p_code: v.code, p_price: v.room_price || '', p_payment_url: v.payment_url || '', p_paid: !!v.paid });
-      onSaved(); if (isNew) setV({ ...EMPTY, paid: false });
+      await onSaved(v.code); if (isNew) setV({ ...EMPTY, paid: false });
     } catch (e) { setErr(e.message); } finally { setBusy(false); }
   };
   const del = async () => {
@@ -177,7 +179,7 @@ function RoomRow({ r, pw, onSaved, onDeleted, isNew }) {
     <label className={'f' + (wide ? ' wide' : '')}><span>{label}</span>{children}</label>
   );
   return (
-    <div className={'card' + (isNew ? ' new' : '')}>
+    <div className={'card' + (isNew ? ' new' : '') + (justSaved && !isNew ? ' just-saved' : '')}>
       <div className="card-head">
         <div>
           <p className="card-code">{isNew ? 'Add a new code' : v.code}</p>
@@ -209,7 +211,7 @@ function RoomRow({ r, pw, onSaved, onDeleted, isNew }) {
       {villa && (
         <div className="fields pay">
           {F({ label: 'Room price', children: <input value={v.room_price || ''} onChange={set('room_price')} placeholder="e.g. €1,200" /> })}
-          {F({ label: 'Stripe payment link', wide: true, children: <input value={v.payment_url || ''} onChange={set('payment_url')} placeholder="https://buy.stripe.com/…" /> })}
+          {F({ label: 'PayPal invoice link', wide: true, children: <input value={v.payment_url || ''} onChange={set('payment_url')} placeholder="https://www.paypal.com/invoice/p/#…" /> })}
           <label className="check"><input type="checkbox" checked={!!v.paid} onChange={(e) => setV({ ...v, paid: e.target.checked })} /> Paid</label>
         </div>
       )}
@@ -217,6 +219,7 @@ function RoomRow({ r, pw, onSaved, onDeleted, isNew }) {
       <div className="row" style={{ marginTop: 18 }}>
         <button className="btn" onClick={save} disabled={busy || !v.code.trim()}>{busy ? 'Saving…' : isNew ? 'Add code' : 'Save changes'}</button>
         {!isNew && <button className="btn danger" onClick={del} disabled={busy}>Delete</button>}
+        {justSaved && !busy && !err && <span className="saved" role="status">{isNew ? '\u2713 Added ' + justSaved + ' (its card is in the list below)' : '\u2713 Saved'}</span>}
         {err && <span className="err" style={{ marginTop: 0 }}>{err}</span>}
       </div>
     </div>
@@ -228,6 +231,16 @@ function Rooms({ pw }) {
   const [err, setErr] = useState('');
   const load = () => rpc('admin_accommodations', { pw }).then(setRows).catch((e) => setErr(e.message));
   useEffect(() => { load(); }, []);
+  // After a save, reload the list, then mark that code's card as saved for a few seconds.
+  const [saved, setSaved] = useState({ code: '', fromNew: false });
+  const timer = useRef(null);
+  const onSavedFrom = (fromNew) => async (code) => {
+    await load();
+    setSaved({ code: String(code || '').trim().toUpperCase(), fromNew });
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setSaved({ code: '', fromNew: false }), 4000);
+  };
+  const isSaved = (r) => !!saved.code && String(r.code || '').toUpperCase() === saved.code;
   if (err) return <p className="err">{err}</p>;
   if (!rows) return <p className="muted">Loading…</p>;
   const villa = rows.filter((r) => r.accommodation_type === 'villa');
@@ -243,21 +256,21 @@ function Rooms({ pw }) {
       <p className="muted" style={{ marginBottom: 18 }}>
         One card per invitation code. Guests sharing a villa room see each other&rsquo;s names when the Room field matches exactly.
         Off-site guests are shown Fonteverde. For villa guests, type the price exactly as they should see it,
-        paste that room&rsquo;s Stripe payment link, and tick Paid once the payment arrives.
+        paste that room&rsquo;s PayPal invoice link, and tick Paid once the payment arrives.
       </p>
       <div className="cards">
-        <RoomRow key="new" r={EMPTY} pw={pw} onSaved={load} onDeleted={load} isNew />
+        <RoomRow key="new" r={EMPTY} pw={pw} onSaved={onSavedFrom(true)} onDeleted={load} isNew justSaved={saved.fromNew ? saved.code : ''} />
       </div>
 
       <h2 className="group">At the villa <span>{villa.length} codes · {paid} paid · {villa.length - paid} not paid</span></h2>
       <div className="cards">
-        {villaSorted.map((r) => <RoomRow key={r.code} r={r} pw={pw} onSaved={load} onDeleted={load} />)}
+        {villaSorted.map((r) => <RoomRow key={r.code} r={r} pw={pw} onSaved={onSavedFrom(false)} onDeleted={load} justSaved={isSaved(r)} />)}
         {villa.length === 0 && <p className="muted">No villa codes yet.</p>}
       </div>
 
       <h2 className="group">Off site <span>{offSite.length} codes · no payment collected</span></h2>
       <div className="cards">
-        {offSite.map((r) => <RoomRow key={r.code} r={r} pw={pw} onSaved={load} onDeleted={load} />)}
+        {offSite.map((r) => <RoomRow key={r.code} r={r} pw={pw} onSaved={onSavedFrom(false)} onDeleted={load} justSaved={isSaved(r)} />)}
         {offSite.length === 0 && <p className="muted">No off-site codes yet.</p>}
       </div>
     </>
