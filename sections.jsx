@@ -99,13 +99,19 @@ function Nav({ onRSVP }) {
             <a key={href} href={href} aria-current={pathname === href ? 'page' : undefined}>{label}</a>
           ))}
         </nav>
-        <button
-          type="button"
-          className="nav-rsvp"
-          onClick={() => { setOpen(false); onRSVP(); }}
-        >
-          RSVP
-        </button>
+        <div className="nav-reply">
+          <button
+            type="button"
+            className="nav-rsvp"
+            onClick={() => { setOpen(false); onRSVP(); }}
+          >
+            RSVP
+          </button>
+          <span className="nav-rsvp-by">
+            <span className="long">by January 15, 2027</span>
+            <span className="short" aria-hidden="true">by Jan 15, 2027</span>
+          </span>
+        </div>
       </div>
     </header>
   );

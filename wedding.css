@@ -105,7 +105,9 @@
 }
 
 .nav-row button { border: 0; padding: 0.6rem 0; background: transparent; }
-.nav-rsvp { justify-self: end; }
+.nav-reply { justify-self: end; display: flex; align-items: baseline; gap: 0.6rem; }
+.nav-rsvp-by { font: italic 400 0.95rem/1.3 var(--display-font); color: inherit; white-space: nowrap; }
+.nav-rsvp-by .short { display: none; }
 .nav-row .nav-menu { display: none; }
 .wedding-footer { text-align: center; padding: 2.25rem 0 2.75rem; border-top: 1px solid var(--hairline-soft); }
 .footer-signature { margin: 0 0 0.5rem; font: italic 400 1.85rem/1.1 var(--display-font); }
@@ -563,6 +565,10 @@ textarea.letter-input { resize: vertical; }
   .nav-row { grid-template-columns: 1fr auto auto; gap: 1.4rem; }
   .nav-row .nav-menu { display: block; }
   .nav-row nav { display: none; }
+  .nav-reply { gap: 0.4rem; }
+  .nav-rsvp-by { font-size: 0.85rem; }
+  .nav-rsvp-by .long { display: none; }
+  .nav-rsvp-by .short { display: inline; }
   /* Open menu takes over the whole screen. The header drops its blur while open,
      because backdrop-filter would pin the fixed-position menu to the header's box. */
   .wedding-header[data-menu-open="true"] {
