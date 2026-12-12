@@ -55,9 +55,36 @@
   .f { display: block; min-width: 0; }
   .f.wide { grid-column: span 2; }
   .f > span { display: block; margin-bottom: 5px; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--umber); font-weight: 400; }
+  /* Dense list: one line per code; click a line to open its card underneath */
+  .lines { background: #fff; border: 0.5px solid var(--hairline); }
+  .line { display: grid; grid-template-columns: 5px 92px minmax(0, 2fr) minmax(0, 1fr) 110px 240px 18px; align-items: center; gap: 14px; padding: 0 14px 0 0; min-height: 46px; border-bottom: 0.5px solid var(--hairline-soft); font-size: 13px; cursor: pointer; transition: background 0.4s, box-shadow 0.4s; }
+  .line:last-child { border-bottom: none; }
+  .line:hover { background: #FBF8F3; }
+  .line:focus-visible { outline: 2px solid var(--espresso); outline-offset: -2px; }
+  .line.head { min-height: 34px; cursor: default; background: transparent; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--umber); }
+  .line .bar { align-self: stretch; }
+  .line.paid { background: #F5F8F2; } .line.paid .bar { background: #6E9460; }
+  .line.unpaid { background: #FCF4F1; } .line.unpaid .bar { background: #C0614F; }
+  .line.paid:hover { background: #EDF3E8; } .line.unpaid:hover { background: #F9EAE4; }
+  .line.just-saved { box-shadow: inset 0 0 0 2px #9DBB8E; }
+  .line-code { font-family: 'Cormorant Garamond', serif; font-size: 21px; letter-spacing: 0.04em; line-height: 1; }
+  .line-names, .line-room { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .line-room { color: var(--umber); }
+  .line-pay { display: flex; align-items: center; justify-content: flex-end; gap: 10px; white-space: nowrap; }
+  .line .chev { color: var(--umber); font-size: 22px; line-height: 1; transition: transform 0.2s; text-align: center; }
+  .line.open .chev { transform: rotate(90deg); }
+  .line-detail { padding: 14px; background: #FBF8F3; border-bottom: 0.5px solid var(--hairline-soft); }
+  .line-detail .card { border-color: var(--hairline); }
+  .nolink { display: block; margin-top: 2px; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: #7A2E22; }
+  .btn.sm { padding: 7px 12px; font-size: 10px; }
+  .btn.ok { background: #2F4A27; }
+  .linkbtn { background: none; border: none; padding: 0; font: inherit; font-size: 12px; color: var(--umber); text-decoration: underline; cursor: pointer; }
+  .add-toggle { margin-bottom: 14px; }
   .check { display: flex; align-items: center; gap: 8px; font-size: 14px; padding-bottom: 6px; }
   .check input { width: 18px; height: 18px; }
   @media (max-width: 760px) {
+    .line { grid-template-columns: 5px 64px minmax(0, 1fr) auto 14px; gap: 10px; }
+    .line .hide-sm { display: none; }
     .fields { grid-template-columns: 1fr 1fr; }
     .f.wide { grid-column: 1 / -1; }
   }
@@ -207,6 +234,8 @@ const EMPTY = { code: '', guest_name: '', accommodation_type: 'villa', property_
 
 function RoomRow({ r, pw, onSaved, onDeleted, isNew, justSaved }) {
   const [v, setV] = useState({ ...r, paid: !!r.paid_at });
+  // "Mark paid" in the list changes paid_at underneath an open card; follow it so Save doesn't undo it.
+  useEffect(() => { setV((prev) => ({ ...prev, paid: !!r.paid_at })); }, [r.paid_at]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const set = (k) => (e) => setV({ ...v, [k]: e.target.value });
@@ -228,24 +257,16 @@ function RoomRow({ r, pw, onSaved, onDeleted, isNew, justSaved }) {
     catch (e) { setErr(e.message); setBusy(false); }
   };
   const villa = v.accommodation_type === 'villa';        // what the form currently says
-  const savedVilla = r.accommodation_type === 'villa';   // what is saved (drives the badges)
   const F = ({ label, wide, children }) => (
     <label className={'f' + (wide ? ' wide' : '')}><span>{label}</span>{children}</label>
   );
   return (
     <div className={'card' + (isNew ? ' new' : '') + (justSaved && !isNew ? ' just-saved' : '')}>
-      <div className="card-head">
-        <div>
-          <p className="card-code">{isNew ? 'Add a new code' : v.code}</p>
-          {!isNew && <p className="card-names">{r.guest_name || 'No names yet'}</p>}
+      {isNew && (
+        <div className="card-head">
+          <p className="card-code">Add a new code</p>
         </div>
-        {!isNew && (
-          <div className="chips">
-            <span className={'chip ' + (savedVilla ? 'villa' : 'off')}>{savedVilla ? 'Villa' : 'Off site'}</span>
-            {savedVilla && <span className={'chip ' + (r.paid_at ? 'paid' : 'unpaid')}>{r.paid_at ? 'Paid' : 'Not paid'}</span>}
-          </div>
-        )}
-      </div>
+      )}
 
       <div className="fields">
         {isNew && F({ label: 'Code', children: <input value={v.code} onChange={set('code')} placeholder="CODE" style={{ textTransform: 'uppercase' }} /> })}
@@ -273,9 +294,50 @@ function RoomRow({ r, pw, onSaved, onDeleted, isNew, justSaved }) {
       <div className="row" style={{ marginTop: 18 }}>
         <button className="btn" onClick={save} disabled={busy || !v.code.trim()}>{busy ? 'Saving…' : isNew ? 'Add code' : 'Save changes'}</button>
         {!isNew && <button className="btn danger" onClick={del} disabled={busy}>Delete</button>}
-        {justSaved && !busy && !err && <span className="saved" role="status">{isNew ? '\u2713 Added ' + justSaved + ' (its card is in the list below)' : '\u2713 Saved'}</span>}
+        {justSaved && !busy && !err && <span className="saved" role="status">{isNew ? '\u2713 Added ' + justSaved + ' (it\u2019s in the list below)' : '\u2713 Saved'}</span>}
         {err && <span className="err" style={{ marginTop: 0 }}>{err}</span>}
       </div>
+    </div>
+  );
+}
+
+const shortDate = (iso) => iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+
+// One dense line per code. Clicking it opens the full card; the Mark paid / Undo buttons work without opening it.
+function RoomLine({ r, open, onToggle, onPaid, busy, justSaved }) {
+  const villa = r.accommodation_type === 'villa';
+  const state = !villa ? 'off' : r.paid_at ? 'paid' : 'unpaid';
+  const names = String(r.guest_name || '').split(/\n+/).map((x) => x.trim()).filter(Boolean).join(', ');
+  const stop = (fn) => (e) => { e.stopPropagation(); fn(); };
+  return (
+    <div
+      className={'line ' + state + (open ? ' open' : '') + (justSaved ? ' just-saved' : '')}
+      role="button" tabIndex={0} aria-expanded={open}
+      onClick={onToggle}
+      onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onToggle(); } }}
+    >
+      <span className="bar" />
+      <span className="line-code">{r.code}</span>
+      <span className="line-names">{names || <span className="muted">No names yet</span>}</span>
+      <span className="line-room hide-sm">{villa ? (r.room_detail || '—') : 'Off site'}</span>
+      <span className="hide-sm">
+        {villa ? (r.room_price || '—') : ''}
+        {villa && !r.paid_at && !r.payment_url && <span className="nolink">No PayPal link</span>}
+      </span>
+      <span className="line-pay">
+        {villa && (r.paid_at ? (
+          <>
+            <span className="chip paid">&#10003; Paid {shortDate(r.paid_at)}</span>
+            <button className="linkbtn" disabled={busy} onClick={stop(() => onPaid(false))}>Undo</button>
+          </>
+        ) : (
+          <>
+            <span className="chip unpaid hide-sm">Not paid</span>
+            <button className="btn sm ok" disabled={busy} onClick={stop(() => onPaid(true))}>{busy ? 'Saving…' : 'Mark paid'}</button>
+          </>
+        ))}
+      </span>
+      <span className="chev" aria-hidden="true">&#8250;</span>
     </div>
   );
 }
@@ -283,18 +345,31 @@ function RoomRow({ r, pw, onSaved, onDeleted, isNew, justSaved }) {
 function Rooms({ pw }) {
   const [rows, setRows] = useState(null);
   const [err, setErr] = useState('');
+  const [open, setOpen] = useState(() => new Set());   // codes whose card is open
+  const [adding, setAdding] = useState(false);
+  const [paying, setPaying] = useState('');             // code being marked paid / unpaid
+  const [payErr, setPayErr] = useState('');
   const load = () => rpc('admin_accommodations', { pw }).then(setRows).catch((e) => setErr(e.message));
   useEffect(() => { load(); }, []);
-  // After a save, reload the list, then mark that code's card as saved for a few seconds.
+  // After a save, reload the list, then mark that code as saved for a few seconds.
   const [saved, setSaved] = useState({ code: '', fromNew: false });
   const timer = useRef(null);
-  const onSavedFrom = (fromNew) => async (code) => {
-    await load();
+  const flash = (code, fromNew) => {
     setSaved({ code: String(code || '').trim().toUpperCase(), fromNew });
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setSaved({ code: '', fromNew: false }), 4000);
   };
+  const onSavedFrom = (fromNew) => async (code) => { await load(); flash(code, fromNew); };
   const isSaved = (r) => !!saved.code && String(r.code || '').toUpperCase() === saved.code;
+  const toggle = (code) => setOpen((prev) => { const next = new Set(prev); next.has(code) ? next.delete(code) : next.add(code); return next; });
+  const setPaid = async (r, paid) => {
+    if (!paid && !window.confirm(`Mark ${r.code} as not paid?`)) return;
+    setPaying(r.code); setPayErr('');
+    try {
+      await rpc('admin_set_payment', { pw, p_code: r.code, p_price: r.room_price || '', p_payment_url: r.payment_url || '', p_paid: paid });
+      await load(); flash(r.code, false);
+    } catch (e) { setPayErr(`${r.code}: ${e.message}`); } finally { setPaying(''); }
+  };
   if (err) return <p className="err">{err}</p>;
   if (!rows) return <p className="muted">Loading…</p>;
   const villa = rows.filter((r) => r.accommodation_type === 'villa');
@@ -302,31 +377,48 @@ function Rooms({ pw }) {
   const offSite = rows.filter((r) => r.accommodation_type !== 'villa');
   // Not-paid rooms first, so the ones still owing are at the top.
   const villaSorted = [...villa].sort((x, y) => (x.paid_at ? 1 : 0) - (y.paid_at ? 1 : 0));
+  const list = (items) => (
+    <div className="lines">
+      <div className="line head" aria-hidden="true">
+        <span /><span>Code</span><span>Guests</span><span className="hide-sm">Room</span><span className="hide-sm">Price</span><span style={{ textAlign: 'right' }}>Payment</span><span />
+      </div>
+      {items.map((r) => (
+        <React.Fragment key={r.code}>
+          <RoomLine r={r} open={open.has(r.code)} onToggle={() => toggle(r.code)} onPaid={(v) => setPaid(r, v)} busy={paying === r.code} justSaved={isSaved(r)} />
+          {open.has(r.code) && (
+            <div className="line-detail">
+              <RoomRow r={r} pw={pw} onSaved={onSavedFrom(false)} onDeleted={load} justSaved={isSaved(r)} />
+            </div>
+          )}
+        </React.Fragment>
+      ))}
+    </div>
+  );
   return (
     <>
       <p className="muted" style={{ marginBottom: 6 }}>
         {rows.length} codes · {villa.length} at the villa · {rows.length - villa.length} off site · {paid} of {villa.length} villa rooms paid
       </p>
       <p className="muted" style={{ marginBottom: 18 }}>
-        One card per invitation code. Guests sharing a villa room see each other&rsquo;s names when the Room field matches exactly.
+        Click a code to open and edit it. Guests sharing a villa room see each other&rsquo;s names when the Room field matches exactly.
         Off-site guests are shown Fonteverde. For villa guests, type the price exactly as they should see it,
-        paste that room&rsquo;s PayPal invoice link, and tick Paid once the payment arrives.
+        paste that room&rsquo;s PayPal invoice link, and press Mark paid once the payment arrives.
       </p>
-      <div className="cards">
-        <RoomRow key="new" r={EMPTY} pw={pw} onSaved={onSavedFrom(true)} onDeleted={load} isNew justSaved={saved.fromNew ? saved.code : ''} />
+      <div className="add-toggle">
+        <button className={'btn' + (adding ? ' ghost' : '')} onClick={() => setAdding(!adding)}>{adding ? 'Close' : '+ Add a new code'}</button>
       </div>
+      {(adding || saved.fromNew) && (
+        <div className="cards" style={{ marginBottom: 14 }}>
+          <RoomRow key="new" r={EMPTY} pw={pw} onSaved={onSavedFrom(true)} onDeleted={load} isNew justSaved={saved.fromNew ? saved.code : ''} />
+        </div>
+      )}
+      {payErr && <p className="err">{payErr}</p>}
 
-      <h2 className="group">At the villa <span>{villa.length} codes · {paid} paid · {villa.length - paid} not paid</span></h2>
-      <div className="cards">
-        {villaSorted.map((r) => <RoomRow key={r.code} r={r} pw={pw} onSaved={onSavedFrom(false)} onDeleted={load} justSaved={isSaved(r)} />)}
-        {villa.length === 0 && <p className="muted">No villa codes yet.</p>}
-      </div>
+      <h2 className="group">At the villa <span>{villa.length} code{villa.length === 1 ? '' : 's'} · {paid} paid · {villa.length - paid} not paid</span></h2>
+      {villa.length ? list(villaSorted) : <p className="muted">No villa codes yet.</p>}
 
-      <h2 className="group">Off site <span>{offSite.length} codes · no payment collected</span></h2>
-      <div className="cards">
-        {offSite.map((r) => <RoomRow key={r.code} r={r} pw={pw} onSaved={onSavedFrom(false)} onDeleted={load} justSaved={isSaved(r)} />)}
-        {offSite.length === 0 && <p className="muted">No off-site codes yet.</p>}
-      </div>
+      <h2 className="group">Off site <span>{offSite.length} code{offSite.length === 1 ? '' : 's'} · no payment collected</span></h2>
+      {offSite.length ? list(offSite) : <p className="muted">No off-site codes yet.</p>}
     </>
   );
 }
