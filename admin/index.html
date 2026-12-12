@@ -78,6 +78,14 @@
   .line-detail .card { border-color: var(--hairline); }
   .nolink { display: block; margin-top: 2px; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: #7A2E22; }
   .btn.sm { padding: 7px 12px; font-size: 10px; }
+  /* RSVPs: coming in green, not coming in red, with a colored edge on each row */
+  table.rsvps { background: #fff; border: 0.5px solid var(--hairline); }
+  table.rsvps td.guests { font-weight: 500; }
+  table.rsvps.yes tbody tr { background: #F5F8F2; }
+  table.rsvps.no tbody tr { background: #FCF4F1; }
+  table.rsvps.yes tbody td:first-child { box-shadow: inset 4px 0 0 #6E9460; }
+  table.rsvps.no tbody td:first-child { box-shadow: inset 4px 0 0 #C0614F; }
+  table.rsvps.other tbody td:first-child { box-shadow: inset 4px 0 0 var(--hairline); }
   .btn.ok { background: #2F4A27; }
   .linkbtn { background: none; border: none; padding: 0; font: inherit; font-size: 12px; color: var(--umber); text-decoration: underline; cursor: pointer; }
   .add-toggle { margin-bottom: 14px; }
@@ -197,11 +205,13 @@ function Rsvps({ pw }) {
   useEffect(() => { load(); }, []);
   if (err) return <p className="err">{err}</p>;
   if (!rows) return <p className="muted">Loading…</p>;
-  const yes = rows.filter((r) => r.attending === 'yes').length;
+  const yes = rows.filter((r) => r.attending === 'yes');
+  const no = rows.filter((r) => r.attending === 'no');
+  const other = rows.filter((r) => r.attending !== 'yes' && r.attending !== 'no');
   const csv = () => {
     const cols = ['created_at', 'visitor_name', 'name', 'email', 'attending', 'diet', 'song', 'message'];
     const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-    const body = [cols.join(','), ...rows.map((r) => cols.map((c) => q(r[c])).join(','))].join('\n');
+    const body = [cols.join(','), ...[...yes, ...no, ...other].map((r) => cols.map((c) => q(r[c])).join(','))].join('\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([body], { type: 'text/csv' }));
     a.download = 'rsvps.csv'; a.click();
@@ -209,26 +219,47 @@ function Rsvps({ pw }) {
   return (
     <>
       <div className="row" style={{ marginBottom: 14 }}>
-        <span className="muted">{rows.length} replies · {yes} yes · {rows.length - yes} no</span>
+        <span className="muted">{rows.length} replies · {yes.length} coming · {no.length} not coming</span>
         <button className="btn ghost" onClick={csv}>Download CSV</button>
         <SelectBar s={s} allIds={rows.map((r) => r.id)} what="RSVPs (download the CSV first if you want a copy)" onDelete={delRows(pw, 'rsvps')} onDone={load} />
       </div>
-      <div className="wrap"><table>
-        <thead><tr><th className="sel"></th><th>Received</th><th>Logged in as</th><th>Guests</th><th>Email</th><th>Attending</th><th>Dietary</th><th>Song</th><th>Message</th></tr></thead>
-        <tbody>{rows.map((r) => (
-          <tr key={r.id}>
-            <td className="sel"><Pick ids={[r.id]} s={s} label={'Select ' + r.name} /></td>
-            <td style={{ whiteSpace: 'nowrap' }}>{fmt(r.created_at)}</td>
-            <td>{r.visitor_name || '—'}</td>
-            <td className="pre">{r.name}</td>
-            <td>{r.email}</td>
-            <td>{r.attending}</td>
-            <td className="pre">{r.diet}</td>
-            <td>{r.song}</td>
-            <td className="pre">{r.message}</td>
-          </tr>
-        ))}</tbody>
-      </table></div>
+      <RsvpGroup title="Coming" kind="yes" rows={yes} s={s} />
+      <RsvpGroup title="Not coming" kind="no" rows={no} s={s} />
+      {other.length > 0 && <RsvpGroup title="No answer given" kind="other" rows={other} s={s} />}
+    </>
+  );
+}
+
+// One group of replies. Dietary needs and songs only matter for guests who are coming.
+function RsvpGroup({ title, kind, rows, s }) {
+  const coming = kind === 'yes';
+  return (
+    <>
+      <h2 className="group">
+        {title}
+        <span>{rows.length} {rows.length === 1 ? 'reply' : 'replies'}</span>
+      </h2>
+      {rows.length === 0 ? <p className="muted">None yet.</p> : (
+        <div className="wrap"><table className={'rsvps ' + kind}>
+          <thead><tr>
+            <th className="sel"><Pick ids={rows.map((r) => r.id)} s={s} label={'Select all ' + title.toLowerCase()} /></th>
+            <th>Guests</th><th>Received</th><th>Logged in as</th><th>Email</th>
+            {coming && <><th>Dietary</th><th>Song</th></>}
+            <th>Message</th>
+          </tr></thead>
+          <tbody>{rows.map((r) => (
+            <tr key={r.id}>
+              <td className="sel"><Pick ids={[r.id]} s={s} label={'Select ' + r.name} /></td>
+              <td className="pre guests">{r.name}</td>
+              <td style={{ whiteSpace: 'nowrap' }}>{fmt(r.created_at)}</td>
+              <td>{r.visitor_name || '—'}</td>
+              <td>{r.email}</td>
+              {coming && <><td className="pre">{r.diet}</td><td>{r.song}</td></>}
+              <td className="pre">{r.message}</td>
+            </tr>
+          ))}</tbody>
+        </table></div>
+      )}
     </>
   );
 }
