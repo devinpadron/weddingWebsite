@@ -824,6 +824,9 @@ function RSVPModal({ open, onClose }) {
     setSubmitting(true);
     setSubmitError(null);
     try {
+      // The name typed at the site gate, so Admin can see who sent this RSVP.
+      let visitor = '';
+      try { visitor = (localStorage.getItem('wedding_visitor_name') || '').trim().slice(0, 80); } catch (e) {}
       const res = await fetch(SB_URL + '/rest/v1/rsvps', {
         method: 'POST',
         headers: { ...sbHeaders, Prefer: 'return=minimal' },
@@ -834,6 +837,7 @@ function RSVPModal({ open, onClose }) {
           diet: attending ? data.diet.trim() || null : null,
           song: attending ? data.song.trim() || null : null,
           message: data.message.trim() || null,
+          visitor_name: visitor || null,
         }),
       });
       if (!res.ok) throw new Error('RSVP submission failed');

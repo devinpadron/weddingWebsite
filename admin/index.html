@@ -169,7 +169,7 @@ function Rsvps({ pw }) {
   if (!rows) return <p className="muted">Loading…</p>;
   const yes = rows.filter((r) => r.attending === 'yes').length;
   const csv = () => {
-    const cols = ['created_at', 'name', 'email', 'attending', 'diet', 'song', 'message'];
+    const cols = ['created_at', 'visitor_name', 'name', 'email', 'attending', 'diet', 'song', 'message'];
     const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
     const body = [cols.join(','), ...rows.map((r) => cols.map((c) => q(r[c])).join(','))].join('\n');
     const a = document.createElement('a');
@@ -184,11 +184,12 @@ function Rsvps({ pw }) {
         <SelectBar s={s} allIds={rows.map((r) => r.id)} what="RSVPs (download the CSV first if you want a copy)" onDelete={delRows(pw, 'rsvps')} onDone={load} />
       </div>
       <div className="wrap"><table>
-        <thead><tr><th className="sel"></th><th>Received</th><th>Guests</th><th>Email</th><th>Attending</th><th>Dietary</th><th>Song</th><th>Message</th></tr></thead>
+        <thead><tr><th className="sel"></th><th>Received</th><th>Logged in as</th><th>Guests</th><th>Email</th><th>Attending</th><th>Dietary</th><th>Song</th><th>Message</th></tr></thead>
         <tbody>{rows.map((r) => (
           <tr key={r.id}>
             <td className="sel"><Pick ids={[r.id]} s={s} label={'Select ' + r.name} /></td>
             <td style={{ whiteSpace: 'nowrap' }}>{fmt(r.created_at)}</td>
+            <td>{r.visitor_name || '—'}</td>
             <td className="pre">{r.name}</td>
             <td>{r.email}</td>
             <td>{r.attending}</td>
