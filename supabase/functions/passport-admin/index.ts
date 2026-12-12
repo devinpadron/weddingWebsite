@@ -1,9 +1,10 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-// Admin-only access to passport files. Body: { pw, action: "sign" | "delete", id }.
-//   sign   → a link to the file that expires after two minutes
-//   delete → removes the file and its row
+// Admin-only access to passport files. Body: { pw, action: "sign" | "delete" | "delete_many", id, ids }.
+//   sign        → a link to the file that expires after two minutes
+//   delete      → removes the file and its row
+//   delete_many → removes the files and rows for every id in ids (the Admin page's checkboxes)
 // The admin password is checked with the same admin_check() the Admin page uses.
 // Deployed with verify_jwt = false.
 
@@ -19,13 +20,26 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
-  let body: { pw?: string; action?: string; id?: string };
+  let body: { pw?: string; action?: string; id?: string; ids?: string[] };
   try { body = await req.json(); } catch { return json({ error: "Bad request" }, 400); }
 
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
   const auth = await sb.rpc("admin_check", { pw: body.pw ?? "" });
   if (auth.error) return json({ error: "unauthorized" }, 401);
+
+  if (body.action === "delete_many") {
+    const ids = Array.isArray(body.ids) ? body.ids.filter((x) => typeof x === "string") : [];
+    if (!ids.length) return json({ ok: true, deleted: 0 });
+    const { data: rows, error } = await sb.from("passport_uploads").select("id, file_path").in("id", ids);
+    if (error) return json({ error: "Could not find those passports." }, 500);
+    if (rows.length) {
+      const rm = await sb.storage.from("passports").remove(rows.map((r) => r.file_path));
+      if (rm.error) return json({ error: "Could not delete the files." }, 500);
+      await sb.from("passport_uploads").delete().in("id", rows.map((r) => r.id));
+    }
+    return json({ ok: true, deleted: rows.length });
+  }
 
   const { data: row } = await sb.from("passport_uploads").select("id, file_path").eq("id", body.id ?? "").maybeSingle();
   if (!row) return json({ error: "Not found" }, 404);

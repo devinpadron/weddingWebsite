@@ -38,6 +38,9 @@
   .card { background: #fff; border: 0.5px solid var(--hairline); padding: 22px 24px; transition: border-color 0.4s, box-shadow 0.4s; }
   .card.just-saved { border-color: #B9CBAE; box-shadow: 0 0 0 3px #E3EBDD; }
   .saved { color: #2F4A27; font-size: 13px; }
+  input[type=checkbox] { width: auto; margin: 0; cursor: pointer; }
+  .pick { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--umber); cursor: pointer; }
+  td.sel, th.sel { width: 1%; }
   .card.new { background: rgba(200, 184, 154, 0.18); border-style: dashed; }
   .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
   .card-code { font-family: 'Cormorant Garamond', serif; font-size: 28px; line-height: 1; margin: 0; letter-spacing: 0.04em; }
@@ -87,6 +90,52 @@ async function rpc(fn, args) {
   return text ? JSON.parse(text) : null;
 }
 
+// Row selection for the lists that can be cleared: a checkbox per row, "Select all", and "Delete selected".
+// Selections are kept as text ids, since some tables use uuids and others numbers.
+function useSelection() {
+  const [sel, setSel] = useState(() => new Set());
+  const ids = (list) => list.map(String);
+  return {
+    count: sel.size,
+    selected: () => [...sel],
+    allIn: (list) => list.length > 0 && ids(list).every((id) => sel.has(id)),
+    someIn: (list) => ids(list).some((id) => sel.has(id)),
+    set: (list, on) => setSel((prev) => { const next = new Set(prev); ids(list).forEach((id) => on ? next.add(id) : next.delete(id)); return next; }),
+    clear: () => setSel(new Set()),
+  };
+}
+
+// A checkbox for one or more rows; shows a dash when only some of them are selected.
+function Pick({ ids, s, label, children }) {
+  const ref = useRef(null);
+  const all = s.allIn(ids);
+  const some = !all && s.someIn(ids);
+  useEffect(() => { if (ref.current) ref.current.indeterminate = some; });
+  const box = <input type="checkbox" ref={ref} checked={all} disabled={!ids.length} onChange={(e) => s.set(ids, e.target.checked)} aria-label={children ? undefined : label} />;
+  return children ? <label className="pick">{box} {children}</label> : box;
+}
+
+// "Select all" plus "Delete selected (n)", which confirms, deletes, clears the selection and reloads the list.
+function SelectBar({ s, allIds, what, onDelete, onDone }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const n = s.count;
+  const go = async () => {
+    if (!window.confirm(`Permanently delete ${n} ${what}? This can't be undone.`)) return;
+    setBusy(true); setErr('');
+    try { await onDelete(s.selected()); s.clear(); await onDone(); } catch (e) { setErr(e.message); } finally { setBusy(false); }
+  };
+  return (
+    <>
+      <Pick ids={allIds} s={s}>Select all</Pick>
+      <button className="btn danger" onClick={go} disabled={busy || !n}>{busy ? 'Deleting…' : `Delete selected${n ? ' (' + n + ')' : ''}`}</button>
+      {err && <span className="err" style={{ marginTop: 0 }}>{err}</span>}
+    </>
+  );
+}
+
+const delRows = (pw, what) => (ids) => rpc('admin_delete_rows', { pw, what, ids });
+
 const fmt = (iso) => iso ? new Date(iso).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : '';
 
 function Login({ onOk }) {
@@ -113,7 +162,9 @@ function Login({ onOk }) {
 function Rsvps({ pw }) {
   const [rows, setRows] = useState(null);
   const [err, setErr] = useState('');
-  useEffect(() => { rpc('admin_rsvps', { pw }).then(setRows).catch((e) => setErr(e.message)); }, []);
+  const s = useSelection();
+  const load = () => rpc('admin_rsvps', { pw }).then(setRows).catch((e) => setErr(e.message));
+  useEffect(() => { load(); }, []);
   if (err) return <p className="err">{err}</p>;
   if (!rows) return <p className="muted">Loading…</p>;
   const yes = rows.filter((r) => r.attending === 'yes').length;
@@ -130,11 +181,13 @@ function Rsvps({ pw }) {
       <div className="row" style={{ marginBottom: 14 }}>
         <span className="muted">{rows.length} replies · {yes} yes · {rows.length - yes} no</span>
         <button className="btn ghost" onClick={csv}>Download CSV</button>
+        <SelectBar s={s} allIds={rows.map((r) => r.id)} what="RSVPs (download the CSV first if you want a copy)" onDelete={delRows(pw, 'rsvps')} onDone={load} />
       </div>
       <div className="wrap"><table>
-        <thead><tr><th>Received</th><th>Guests</th><th>Email</th><th>Attending</th><th>Dietary</th><th>Song</th><th>Message</th></tr></thead>
+        <thead><tr><th className="sel"></th><th>Received</th><th>Guests</th><th>Email</th><th>Attending</th><th>Dietary</th><th>Song</th><th>Message</th></tr></thead>
         <tbody>{rows.map((r) => (
           <tr key={r.id}>
+            <td className="sel"><Pick ids={[r.id]} s={s} label={'Select ' + r.name} /></td>
             <td style={{ whiteSpace: 'nowrap' }}>{fmt(r.created_at)}</td>
             <td className="pre">{r.name}</td>
             <td>{r.email}</td>
@@ -282,9 +335,9 @@ function Passports({ pw }) {
   const [err, setErr] = useState('');
   const load = () => rpc('admin_passports', { pw }).then(setRows).catch((e) => setErr(e.message));
   useEffect(() => { load(); }, []);
-  const call = async (action, id) => {
+  const call = async (action, id, ids) => {
     const res = await fetch(`${SB_URL}/functions/v1/passport-admin`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY }, body: JSON.stringify({ pw, action, id }),
+      method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY }, body: JSON.stringify({ pw, action, id, ids }),
     });
     const out = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(out.error || res.status + '');
@@ -299,6 +352,8 @@ function Passports({ pw }) {
     if (!window.confirm(`Permanently delete the passport for ${r.guest_name}?`)) return;
     try { await call('delete', r.id); load(); } catch (e) { setErr(e.message); }
   };
+  const s = useSelection();
+  const delMany = (ids) => call('delete_many', undefined, ids);
   if (!rows) return err ? <p className="err">{err}</p> : <p className="muted">Loading…</p>;
   return (
     <>
@@ -306,11 +361,15 @@ function Passports({ pw }) {
         {rows.length} passport{rows.length === 1 ? '' : 's'} received. Files are private; View opens a link that expires after two minutes.
         Delete them all once the front desk has what it needs.
       </p>
+      <div className="row" style={{ marginBottom: 14 }}>
+        <SelectBar s={s} allIds={rows.map((r) => r.id)} what="passports and their files" onDelete={delMany} onDone={load} />
+      </div>
       {err && <p className="err">{err}</p>}
       <div className="wrap"><table>
-        <thead><tr><th>Code</th><th>Name on passport</th><th>Uploaded</th><th></th></tr></thead>
+        <thead><tr><th className="sel"></th><th>Code</th><th>Name on passport</th><th>Uploaded</th><th></th></tr></thead>
         <tbody>{rows.map((r) => (
           <tr key={r.id}>
+            <td className="sel"><Pick ids={[r.id]} s={s} label={'Select ' + r.guest_name} /></td>
             <td>{r.code}</td><td>{r.guest_name}</td><td style={{ whiteSpace: 'nowrap' }}>{fmt(r.uploaded_at)}</td>
             <td style={{ whiteSpace: 'nowrap' }}><div className="row">
               <button className="btn" onClick={() => view(r.id)}>View</button>
@@ -326,17 +385,22 @@ function Passports({ pw }) {
 function Lookups({ pw }) {
   const [rows, setRows] = useState(null);
   const [err, setErr] = useState('');
-  useEffect(() => { rpc('admin_lookups', { pw }).then(setRows).catch((e) => setErr(e.message)); }, []);
+  const s = useSelection();
+  const load = () => rpc('admin_lookups', { pw }).then(setRows).catch((e) => setErr(e.message));
+  useEffect(() => { load(); }, []);
   if (err) return <p className="err">{err}</p>;
   if (!rows) return <p className="muted">Loading…</p>;
   const seen = new Set(rows.filter((r) => r.found).map((r) => r.code.toUpperCase()));
   return (
     <>
-      <p className="muted" style={{ marginBottom: 14 }}>{seen.size} different valid codes looked up · {rows.length} lookups total (latest 500)</p>
+      <div className="row" style={{ marginBottom: 14 }}>
+        <span className="muted">{seen.size} different valid codes looked up · {rows.length} lookups total (latest 500)</span>
+        <SelectBar s={s} allIds={rows.map((r) => r.id)} what="code lookups" onDelete={delRows(pw, 'lookups')} onDone={load} />
+      </div>
       <div className="wrap"><table>
-        <thead><tr><th>When</th><th>Name entered at login</th><th>Code entered</th><th>Found</th></tr></thead>
+        <thead><tr><th className="sel"></th><th>When</th><th>Name entered at login</th><th>Code entered</th><th>Found</th></tr></thead>
         <tbody>{rows.map((r) => (
-          <tr key={r.id}><td style={{ whiteSpace: 'nowrap' }}>{fmt(r.looked_up_at)}</td><td>{r.visitor_name || '—'}</td><td>{r.code}</td><td>{r.found ? 'yes' : 'no'}</td></tr>
+          <tr key={r.id}><td className="sel"><Pick ids={[r.id]} s={s} label={'Select lookup of ' + r.code} /></td><td style={{ whiteSpace: 'nowrap' }}>{fmt(r.looked_up_at)}</td><td>{r.visitor_name || '—'}</td><td>{r.code}</td><td>{r.found ? 'yes' : 'no'}</td></tr>
         ))}</tbody>
       </table></div>
     </>
@@ -357,7 +421,9 @@ function Visitors({ pw }) {
   const [rows, setRows] = useState(null);
   const [err, setErr] = useState('');
   const [view, setView] = useState('people');
-  useEffect(() => { rpc('admin_site_entries', { pw }).then(setRows).catch((e) => setErr(e.message)); }, []);
+  const s = useSelection();
+  const load = () => rpc('admin_site_entries', { pw }).then(setRows).catch((e) => setErr(e.message));
+  useEffect(() => { load(); }, []);
   if (err) return <p className="err">{err}</p>;
   if (!rows) return <p className="muted">Loading…</p>;
   const ok = rows.filter((r) => r.success);
@@ -367,8 +433,8 @@ function Visitors({ pw }) {
   for (const r of ok) {
     const k = r.visitor_name.trim().toLowerCase();
     const p = people.get(k);
-    if (!p) people.set(k, { name: r.visitor_name, last: r.entered_at, first: r.entered_at, count: 1, device: device(r.user_agent) });
-    else { p.first = r.entered_at; p.count++; }
+    if (!p) people.set(k, { name: r.visitor_name, last: r.entered_at, first: r.entered_at, count: 1, device: device(r.user_agent), ids: [r.id] });
+    else { p.first = r.entered_at; p.count++; p.ids.push(r.id); }
   }
   const list = [...people.values()].sort((a, b) => a.name.localeCompare(b.name));
   return (
@@ -377,19 +443,21 @@ function Visitors({ pw }) {
         <span className="muted">{people.size} people signed in · {ok.length} entries · {failed} wrong-password attempts</span>
         <button className={'btn' + (view === 'people' ? '' : ' ghost')} onClick={() => setView('people')}>By person</button>
         <button className={'btn' + (view === 'log' ? '' : ' ghost')} onClick={() => setView('log')}>Full log</button>
+        <SelectBar s={s} allIds={rows.map((r) => r.id)} what="site visitor entries" onDelete={delRows(pw, 'visitors')} onDone={load} />
       </div>
       {view === 'people' ? (
         <div className="wrap"><table>
-          <thead><tr><th>Name entered</th><th>First visit</th><th>Latest visit</th><th>Times</th><th>Device</th></tr></thead>
+          <thead><tr><th className="sel"></th><th>Name entered</th><th>First visit</th><th>Latest visit</th><th>Times</th><th>Device</th></tr></thead>
           <tbody>{list.map((p) => (
-            <tr key={p.name}><td>{p.name}</td><td style={{ whiteSpace: 'nowrap' }}>{fmt(p.first)}</td><td style={{ whiteSpace: 'nowrap' }}>{fmt(p.last)}</td><td>{p.count}</td><td>{p.device}</td></tr>
+            <tr key={p.name}><td className="sel"><Pick ids={p.ids} s={s} label={'Select all entries for ' + p.name} /></td><td>{p.name}</td><td style={{ whiteSpace: 'nowrap' }}>{fmt(p.first)}</td><td style={{ whiteSpace: 'nowrap' }}>{fmt(p.last)}</td><td>{p.count}</td><td>{p.device}</td></tr>
           ))}</tbody>
         </table></div>
       ) : (
         <div className="wrap"><table>
-          <thead><tr><th>When</th><th>Page</th><th>Name entered</th><th>Password</th><th>Device</th></tr></thead>
+          <thead><tr><th className="sel"></th><th>When</th><th>Page</th><th>Name entered</th><th>Password</th><th>Device</th></tr></thead>
           <tbody>{rows.map((r) => (
             <tr key={r.id}>
+              <td className="sel"><Pick ids={[r.id]} s={s} label={'Select entry by ' + r.visitor_name} /></td>
               <td style={{ whiteSpace: 'nowrap' }}>{fmt(r.entered_at)}</td><td>{r.gate === 'savethedate' ? 'Save the date' : 'Site'}</td><td>{r.visitor_name}</td>
               <td style={r.success ? null : { color: '#9B3A3A' }}>{r.success ? 'correct' : 'wrong'}</td><td>{device(r.user_agent)}</td>
             </tr>
