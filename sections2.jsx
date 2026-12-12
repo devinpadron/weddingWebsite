@@ -497,7 +497,7 @@ function RoomPayment({ data }) {
         <p style={{ margin: '14px 0 0', fontSize: 15, lineHeight: 1.7, color: 'var(--umber)' }}>Payment details are coming soon.</p>
       )}
       <p style={{ margin: '16px 0 0', fontSize: 13, lineHeight: 1.7, color: 'var(--umber)', maxWidth: 520 }}>
-        This covers your stay for the wedding nights. Samantha &amp; Devin collect the payment and pay the villa on everyone&rsquo;s behalf. Payment is non-refundable.
+        This covers your stay for the wedding nights. Payment is non-refundable.
       </p>
     </div>
   );
