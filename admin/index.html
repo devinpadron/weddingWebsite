@@ -91,6 +91,10 @@
   .add-toggle { margin-bottom: 14px; }
   .check { display: flex; align-items: center; gap: 8px; font-size: 14px; padding-bottom: 6px; }
   .check input { width: 18px; height: 18px; }
+  /* Visitor log: one sign-in's details, label beside value */
+  .kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 18px; font-size: 13px; }
+  .kv > span { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--umber); padding-top: 3px; }
+  @media (max-width: 760px) { .kv { grid-template-columns: 1fr; gap: 2px; } .kv > div { margin-bottom: 8px; } }
   @media (max-width: 760px) {
     .lines { grid-template-columns: 5px max-content minmax(0, 1fr) max-content 22px; column-gap: 10px; }
     .line-code { font-size: 15px; }
@@ -554,67 +558,254 @@ function Lookups({ pw }) {
   );
 }
 
-const device = (ua) => {
-  if (!ua) return '';
-  if (/iPhone/.test(ua)) return 'iPhone';
-  if (/iPad/.test(ua)) return 'iPad';
-  if (/Android/.test(ua)) return 'Android';
-  if (/Macintosh/.test(ua)) return 'Mac';
-  if (/Windows/.test(ua)) return 'Windows';
-  return 'Other';
+// Browser, OS and device from the user agent, refined by what the browser reported itself (details).
+const uaInfo = (ua, d) => {
+  ua = ua || ''; d = d || {};
+  let device = 'Other', os = '';
+  const ios = ua.match(/OS (\d+)[_.](\d+)/);
+  if (/iPhone/.test(ua)) { device = 'iPhone'; if (ios) os = 'iOS ' + ios[1] + '.' + ios[2]; }
+  else if (/iPad/.test(ua) || (/Macintosh/.test(ua) && d.touch_points > 1)) { device = 'iPad'; if (ios) os = 'iPadOS ' + ios[1] + '.' + ios[2]; }
+  else if (/Android/.test(ua)) { device = d.model || 'Android'; const m = ua.match(/Android (\d+(\.\d+)?)/); os = d.platform === 'Android' && d.platform_version ? 'Android ' + d.platform_version.split('.')[0] : m ? 'Android ' + m[1] : ''; }
+  else if (/Macintosh/.test(ua)) { device = 'Mac'; os = 'macOS' + (d.platform === 'macOS' && d.platform_version ? ' ' + d.platform_version.split('.').slice(0, 2).join('.') : ''); }
+  else if (/Windows/.test(ua)) { device = 'Windows PC'; os = d.platform === 'Windows' && d.platform_version ? (parseInt(d.platform_version) >= 13 ? 'Windows 11' : 'Windows 10') : 'Windows'; }
+  else if (/CrOS/.test(ua)) device = 'Chromebook';
+  else if (/Linux/.test(ua)) device = 'Linux PC';
+  if (!ua) device = '';
+  const v = (re) => { const m = ua.match(re); return m ? ' ' + m[1] : ''; };
+  let browser =
+    /Instagram/.test(ua) ? 'Instagram app' :
+    /FBAN|FBAV|FB_IAB/.test(ua) ? 'Facebook app' :
+    /Snapchat/.test(ua) ? 'Snapchat app' :
+    /musical_ly|BytedanceWebview|TikTok/.test(ua) ? 'TikTok app' :
+    /LinkedInApp/.test(ua) ? 'LinkedIn app' :
+    /Line\//.test(ua) ? 'LINE app' :
+    /WhatsApp/.test(ua) ? 'WhatsApp' :
+    /GSA\//.test(ua) ? 'Google app' :
+    /EdgiOS|EdgA|Edg\//.test(ua) ? 'Edge' + v(/Edg\w*\/(\d+)/) :
+    /OPR\/|OPiOS/.test(ua) ? 'Opera' + v(/(?:OPR|OPiOS)\/(\d+)/) :
+    /SamsungBrowser/.test(ua) ? 'Samsung Internet' + v(/SamsungBrowser\/(\d+)/) :
+    /CriOS/.test(ua) ? 'Chrome' + v(/CriOS\/(\d+)/) :
+    /FxiOS/.test(ua) ? 'Firefox' + v(/FxiOS\/(\d+)/) :
+    /Firefox\//.test(ua) ? 'Firefox' + v(/Firefox\/(\d+)/) :
+    /Chrome\//.test(ua) ? (d.browser ? d.browser.replace(/^Google /, '') : 'Chrome' + v(/Chrome\/(\d+)/)) :
+    /Safari\//.test(ua) ? 'Safari' + v(/Version\/(\d+(?:\.\d+)?)/) :
+    /iPhone|iPad/.test(ua) ? 'In-app browser' : '';
+  return { device, os, browser };
 };
+const device = (ua, d) => uaInfo(ua, d).device;
+const deviceLine = (ua, d) => { const i = uaInfo(ua, d); return [i.device, i.os, i.browser].filter(Boolean).join(' · '); };
 
 // "Austin, Texas, United States" (approximate, from the visitor's IP); repeated parts are dropped.
 const place = (r) => [...new Set([r.city, r.region, r.country].filter(Boolean))].join(', ');
 
+const PAGE_NAMES = { '/': 'Home', '/index.html': 'Home', '/stay/': 'Stay', '/travel/': 'Travel', '/schedule/': 'Schedule', '/faq/': 'FAQ', '/savethedate/': 'Save the date' };
+const pageName = (r) => {
+  const p = r.page || (r.details && r.details.page);  // page views have page; sign-ins keep it in details
+  if (!p) return r.gate === 'savethedate' ? 'Save the date' : 'Site';
+  return PAGE_NAMES[p] || PAGE_NAMES[p + '/'] || p;
+};
+const referrerName = (ref) => {
+  if (!ref) return '';
+  try { const u = new URL(ref); return u.hostname === location.hostname ? 'This site (' + u.pathname + ')' : u.hostname.replace(/^www\./, ''); }
+  catch { return ref; }
+};
+const yesNo = (b) => b == null ? '' : b ? 'Yes' : 'No';
+
+// Everything recorded for one sign-in, shown when its line in the full log is opened.
+function EntryDetails({ r, rows }) {
+  const d = r.details || {};
+  const others = d.device_id ? [...new Set(rows.filter((x) => x.details && x.details.device_id === d.device_id).map((x) => x.visitor_name.trim()))].filter((n) => n.toLowerCase() !== r.visitor_name.trim().toLowerCase()) : [];
+  const map = d.latitude != null && d.longitude != null ? (
+    <a href={`https://www.google.com/maps?q=${d.latitude},${d.longitude}`} target="_blank" rel="noopener">
+      {d.latitude.toFixed(3)}, {d.longitude.toFixed(3)}
+    </a>
+  ) : null;
+  const tzNote = d.time_zone && d.ip_time_zone && d.time_zone !== d.ip_time_zone ? ` (their internet connection is in ${d.ip_time_zone}: travelling, or a VPN / iCloud Private Relay)` : '';
+  const items = [
+    ['Page signed in on', pageName(r) + (d.page ? ` (${d.page})` : '')],
+    ['Came from', d.referrer ? <span title={d.referrer}>{referrerName(d.referrer)}</span> : (r.details ? 'Typed or tapped the link directly' : '')],
+    ['Device', deviceLine(r.user_agent, d)],
+    ['IP address', r.ip],
+    ['Internet provider', d.isp && d.isp + (/fastly|akamai|cloudflare/i.test(d.isp) ? ' (likely iCloud Private Relay, so the location is only roughly right)' : '')],
+    ['Map', map && <>{map}{d.accuracy_km ? <span className="muted"> · within about {d.accuracy_km} km</span> : null}</>],
+    ['Their time zone', d.time_zone && d.time_zone + tzNote],
+    ['Language', d.languages || d.language],
+    ['Screen', d.screen && `${d.screen}${d.pixel_ratio ? ' @' + d.pixel_ratio + 'x' : ''}${d.viewport ? ' · window ' + d.viewport : ''}`],
+    ['Signed in on this device before', yesNo(d.returning)],
+    ['Other names used on this device', d.device_id && (others.length ? others.join(', ') : 'None')],
+    ['Device id', d.device_id],
+    ['Dark mode', yesNo(d.dark_mode)],
+    ['Opened from home-screen icon', yesNo(d.home_screen_app)],
+    ['Connection', d.connection],
+    ['Full user agent', r.user_agent && <span style={{ wordBreak: 'break-all' }}>{r.user_agent}</span>],
+  ].filter(([, v]) => v !== '' && v != null);
+  return (
+    <div className="kv">
+      {items.map(([k, v]) => <React.Fragment key={k}><span>{k}</span><div>{v}</div></React.Fragment>)}
+      {!r.details && <><span></span><div className="muted">Signed in before these details were recorded.</div></>}
+      {d.backfilled && <><span></span><div className="muted">IP address and provider were recovered from the server's request logs; the other details weren't recorded yet when this person signed in.</div></>}
+    </div>
+  );
+}
+
+// "45s", "3m 20s", "1h 5m"
+const dur = (sec) => {
+  if (sec == null) return '';
+  if (sec < 60) return sec + 's';
+  if (sec < 3600) return Math.floor(sec / 60) + 'm' + (sec % 60 ? ' ' + (sec % 60) + 's' : '');
+  return Math.floor(sec / 3600) + 'h ' + Math.floor((sec % 3600) / 60) + 'm';
+};
+const VISIT_GAP_MS = 30 * 60 * 1000;  // activity more than 30 minutes apart counts as a separate visit
+
 function Visitors({ pw }) {
   const [rows, setRows] = useState(null);
+  const [views, setViews] = useState(null);
   const [err, setErr] = useState('');
   const [view, setView] = useState('people');
+  const [only, setOnly] = useState('');      // log or page views for one person (their key)
+  const [open, setOpen] = useState(() => new Set());
   const s = useSelection();
-  const load = () => rpc('admin_site_entries', { pw }).then(setRows).catch((e) => setErr(e.message));
+  const load = () => Promise.all([rpc('admin_site_entries', { pw }), rpc('admin_page_views', { pw })])
+    .then(([r, v]) => { setRows(r); setViews(v); }).catch((e) => setErr(e.message));
   useEffect(() => { load(); }, []);
   if (err) return <p className="err">{err}</p>;
-  if (!rows) return <p className="muted">Loading…</p>;
+  if (!rows || !views) return <p className="muted">Loading…</p>;
   const ok = rows.filter((r) => r.success);
   const failed = rows.length - ok.length;
-  // One line per name (case-insensitive) that got in; rows arrive newest first.
+  const nameKey = (n) => (n || '').trim().toLowerCase();
+  const viewKey = (v) => v.visitor_name ? nameKey(v.visitor_name) : 'device:' + (v.device_id || v.id);
+  // Where each device signed in from, to place its page views (which don't look up a location themselves).
+  const devicePlace = new Map();
+  for (const r of rows) { const id = r.details && r.details.device_id; if (id && !devicePlace.has(id) && place(r)) devicePlace.set(id, place(r)); }
+
+  // One line per name (case-insensitive) that got in or opened a page; rows arrive newest first.
   const people = new Map();
+  const person = (k, name) => {
+    let p = people.get(k);
+    if (!p) people.set(k, p = { key: k, name, first: null, last: null, signIns: 0, times: [], seconds: 0, pages: new Map(), devices: new Set(), deviceIds: new Set(), places: new Set(), entryIds: [], viewIds: [] });
+    return p;
+  };
+  const seenAt = (p, t) => { p.times.push(+new Date(t)); if (!p.first || t < p.first) p.first = t; if (!p.last || t > p.last) p.last = t; };
   for (const r of ok) {
-    const k = r.visitor_name.trim().toLowerCase();
-    const p = people.get(k);
-    if (!p) people.set(k, { name: r.visitor_name, last: r.entered_at, first: r.entered_at, count: 1, device: device(r.user_agent), place: place(r), ids: [r.id] });
-    else { p.first = r.entered_at; p.count++; p.ids.push(r.id); if (!p.place) p.place = place(r); }
+    const p = person(nameKey(r.visitor_name), r.visitor_name);
+    seenAt(p, r.entered_at); p.signIns++; p.entryIds.push(r.id);
+    const dv = device(r.user_agent, r.details); if (dv) p.devices.add(dv);
+    if (r.details && r.details.device_id) p.deviceIds.add(r.details.device_id);
+    const pl = place(r); if (pl) p.places.add(pl);
+  }
+  for (const v of views) {
+    const p = person(viewKey(v), v.visitor_name || 'Unknown (device ' + (v.device_id || '?') + ')');
+    seenAt(p, v.viewed_at); p.viewIds.push(v.id);
+    p.seconds += v.seconds || 0;
+    const pg = pageName(v); p.pages.set(pg, (p.pages.get(pg) || 0) + (v.seconds || 0));
+    const dv = device(v.user_agent); if (dv) p.devices.add(dv);
+    if (v.device_id) p.deviceIds.add(v.device_id);
+  }
+  for (const p of people.values()) {
+    p.times.sort((a, b) => a - b);
+    p.visits = p.times.filter((t, i) => i === 0 || t - p.times[i - 1] > VISIT_GAP_MS).length;
   }
   const list = [...people.values()].sort((a, b) => a.name.localeCompare(b.name));
+  const logRows = only ? rows.filter((r) => nameKey(r.visitor_name) === only) : rows;
+  const viewRows = only ? views.filter((v) => viewKey(v) === only) : views;
+  const toggle = (id) => setOpen((o) => { const n = new Set(o); n.has(id) ? n.delete(id) : n.add(id); return n; });
+  const show = (k, v) => { setOnly(k); setView(v); };
+  const pagesRead = (p) => [...p.pages].sort((a, b) => b[1] - a[1]).map(([pg, sec]) => pg + (sec ? ' ' + dur(sec) : '')).join(' · ');
+  // Sign-ins have number ids, page views uuids; each kind is deleted from its own table.
+  const del = async (ids) => {
+    const entryIds = ids.filter((id) => /^\d+$/.test(id)), viewIds = ids.filter((id) => !/^\d+$/.test(id));
+    if (entryIds.length) await delRows(pw, 'visitors')(entryIds);
+    if (viewIds.length) await delRows(pw, 'pageviews')(viewIds);
+  };
+  const allIds = view === 'people' ? [...rows.map((r) => r.id), ...views.map((v) => v.id)] : view === 'log' ? logRows.map((r) => r.id) : viewRows.map((v) => v.id);
+  const onlyBar = only && (
+    <div className="row" style={{ marginBottom: 10 }}>
+      <span className="muted">Showing only {people.get(only) ? people.get(only).name : only}</span>
+      <button className="linkbtn" onClick={() => setOnly('')}>Show everyone</button>
+    </div>
+  );
+  const returning = list.filter((p) => p.visits > 1).length;
   return (
     <>
       <div className="row" style={{ marginBottom: 14 }}>
-        <span className="muted">{people.size} people signed in · {ok.length} entries · {failed} wrong-password attempts</span>
-        <button className={'btn' + (view === 'people' ? '' : ' ghost')} onClick={() => setView('people')}>By person</button>
-        <button className={'btn' + (view === 'log' ? '' : ' ghost')} onClick={() => setView('log')}>Full log</button>
-        <SelectBar s={s} allIds={rows.map((r) => r.id)} what="site visitor entries" onDelete={delRows(pw, 'visitors')} onDone={load} />
+        <span className="muted">{people.size} people · {returning} came back more than once · {ok.length} sign-ins · {views.length} page views · {failed} wrong-password attempts</span>
       </div>
-      {view === 'people' ? (
+      <div className="row" style={{ marginBottom: 14 }}>
+        <button className={'btn' + (view === 'people' ? '' : ' ghost')} onClick={() => setView('people')}>By person</button>
+        <button className={'btn' + (view === 'pages' ? '' : ' ghost')} onClick={() => show('', 'pages')}>Page views</button>
+        <button className={'btn' + (view === 'log' ? '' : ' ghost')} onClick={() => show('', 'log')}>Sign-ins</button>
+        <SelectBar s={s} allIds={allIds} what="visitor log entries" onDelete={del} onDone={load} />
+      </div>
+      {view === 'people' && (
         <div className="wrap"><table>
-          <thead><tr><th className="sel"></th><th>Name entered</th><th>First visit</th><th>Latest visit</th><th>Times</th><th>Device</th><th>Latest location</th></tr></thead>
+          <thead><tr><th className="sel"></th><th>Name entered</th><th>First seen</th><th>Last seen</th><th>Visits</th><th>Time on site</th><th>Pages read</th><th>Devices</th><th>Locations</th></tr></thead>
           <tbody>{list.map((p) => (
-            <tr key={p.name}><td className="sel"><Pick ids={p.ids} s={s} label={'Select all entries for ' + p.name} /></td><td>{p.name}</td><td style={{ whiteSpace: 'nowrap' }}>{fmt(p.first)}</td><td style={{ whiteSpace: 'nowrap' }}>{fmt(p.last)}</td><td>{p.count}</td><td>{p.device}</td><td>{p.place || '—'}</td></tr>
-          ))}</tbody>
-        </table></div>
-      ) : (
-        <div className="wrap"><table>
-          <thead><tr><th className="sel"></th><th>When</th><th>Page</th><th>Name entered</th><th>Password</th><th>Device</th><th>Location</th></tr></thead>
-          <tbody>{rows.map((r) => (
-            <tr key={r.id}>
-              <td className="sel"><Pick ids={[r.id]} s={s} label={'Select entry by ' + r.visitor_name} /></td>
-              <td style={{ whiteSpace: 'nowrap' }}>{fmt(r.entered_at)}</td><td>{r.gate === 'savethedate' ? 'Save the date' : 'Site'}</td><td>{r.visitor_name}</td>
-              <td style={r.success ? null : { color: '#9B3A3A' }}>{r.success ? 'correct' : 'wrong'}</td><td>{device(r.user_agent)}</td><td>{place(r) || '—'}</td>
+            <tr key={p.key}>
+              <td className="sel"><Pick ids={[...p.entryIds, ...p.viewIds]} s={s} label={'Select everything for ' + p.name} /></td>
+              <td>{p.name}<div style={{ fontSize: 12 }}>
+                {p.viewIds.length > 0 && <button className="linkbtn" onClick={() => show(p.key, 'pages')}>pages</button>}
+                {p.viewIds.length > 0 && p.signIns > 0 && <span className="muted"> · </span>}
+                {p.signIns > 0 && <button className="linkbtn" onClick={() => show(p.key, 'log')}>sign-ins ({p.signIns})</button>}
+              </div></td>
+              <td style={{ whiteSpace: 'nowrap' }}>{fmt(p.first)}</td><td style={{ whiteSpace: 'nowrap' }}>{fmt(p.last)}</td>
+              <td>{p.visits}</td>
+              <td>{p.seconds ? dur(p.seconds) : '—'}</td>
+              <td>{pagesRead(p) || '—'}</td>
+              <td>{[...p.devices].join(', ')}{p.deviceIds.size > 1 ? <span className="muted"> · {p.deviceIds.size} devices</span> : null}</td>
+              <td>{[...p.places].join(' · ') || '—'}</td>
             </tr>
           ))}</tbody>
         </table></div>
       )}
-      {rows.length === 0 && <p className="muted" style={{ marginTop: 14 }}>No one has signed in since tracking started.</p>}
+      {view === 'pages' && (
+        <>
+        {onlyBar}
+        <div className="wrap"><table>
+          <thead><tr><th className="sel"></th><th>When</th><th>Name</th><th>Page</th><th>Time on page</th><th>Read down to</th><th>Device</th><th>Location</th><th>Came from</th></tr></thead>
+          <tbody>{viewRows.map((v) => (
+            <tr key={v.id}>
+              <td className="sel"><Pick ids={[v.id]} s={s} label={'Select page view by ' + (v.visitor_name || 'unknown')} /></td>
+              <td style={{ whiteSpace: 'nowrap' }}>{fmt(v.viewed_at)}</td>
+              <td>{v.visitor_name || <span className="muted">Unknown</span>}</td>
+              <td>{pageName(v)}</td>
+              {v.source === 'backfill'
+                ? <td colSpan={2} className="muted" style={{ fontSize: 12 }}>From their invitation-code lookup; time and scroll weren't recorded yet</td>
+                : <><td>{dur(v.seconds || 0)}</td><td>{v.scroll_pct ? v.scroll_pct + '%' : '—'}</td></>}
+              <td>{deviceLine(v.user_agent)}</td>
+              <td title={v.ip || ''}>{(v.device_id && devicePlace.get(v.device_id)) || (v.ip ? 'IP ' + v.ip : '—')}</td>
+              <td>{referrerName(v.referrer) || '—'}</td>
+            </tr>
+          ))}</tbody>
+        </table></div>
+        {viewRows.length === 0 && <p className="muted" style={{ marginTop: 14 }}>No page views recorded yet.</p>}
+        </>
+      )}
+      {view === 'log' && (
+        <>
+        {onlyBar}
+        <div className="wrap"><table>
+          <thead><tr><th className="sel"></th><th>When</th><th>Page</th><th>Name entered</th><th>Password</th><th>Device</th><th>Location</th><th></th></tr></thead>
+          <tbody>{logRows.map((r) => {
+            const d = r.details || {};
+            const isOpen = open.has(r.id);
+            return (
+            <React.Fragment key={r.id}>
+            <tr>
+              <td className="sel"><Pick ids={[r.id]} s={s} label={'Select entry by ' + r.visitor_name} /></td>
+              <td style={{ whiteSpace: 'nowrap' }}>{fmt(r.entered_at)}</td><td>{pageName(r)}</td><td>{r.visitor_name}</td>
+              <td style={r.success ? null : { color: '#9B3A3A' }}>{r.success ? 'correct' : 'wrong'}</td>
+              <td>{deviceLine(r.user_agent, d)}</td>
+              <td>{place(r) || '—'}{d.isp ? <div className="muted" style={{ fontSize: 12 }}>{d.isp}</div> : null}</td>
+              <td><button className="linkbtn" onClick={() => toggle(r.id)} aria-expanded={isOpen}>{isOpen ? 'Less' : 'More'}</button></td>
+            </tr>
+            {isOpen && <tr><td></td><td colSpan={7} style={{ background: '#FBF8F3' }}><EntryDetails r={r} rows={rows} /></td></tr>}
+            </React.Fragment>
+            );
+          })}</tbody>
+        </table></div>
+        {rows.length === 0 && <p className="muted" style={{ marginTop: 14 }}>No one has signed in since tracking started.</p>}
+        </>
+      )}
     </>
   );
 }
