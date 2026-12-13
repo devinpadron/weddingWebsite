@@ -606,8 +606,6 @@ function StaySection({ lookupOpen }) {
         <p className="wedding-subtitle">A little place in the Italian countryside.</p>
       </header>
 
-      <PassportNotice />
-
       {lookupOpen ? (
         <StayLookup />
       ) : (
@@ -629,6 +627,8 @@ function StaySection({ lookupOpen }) {
           <em>Check-out by 12 PM</em>
         </div>
       </div>
+
+      <PassportNotice />
     </section>
   );
 }
