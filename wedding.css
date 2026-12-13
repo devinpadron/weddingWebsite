@@ -188,61 +188,46 @@
 .home-dates em { font: italic 500 clamp(1.16rem, 2.8vw, 1.85rem)/1.1 var(--display-font); }
 
 .home-umbria {
+  --bottom-fade: clamp(2.25rem, 5vw, 4rem);
   position: relative;
+  isolation: isolate;
   display: grid;
-}
-
-.home-umbria::before, .home-umbria::after {
-  content: '';
-  display: block;
-  background: center / cover no-repeat;
+  align-items: end;
+  min-height: clamp(20rem, 40vw + 11rem, 44rem);
+  color: var(--parchment);
 }
 
 .home-umbria::before {
-  height: min(16.1vw, 14rem);
-  background-image: url('palazzo/umbria-landscape.jpg');
-}
-
-.home-umbria::after {
-  height: min(9.7vw, 8.5rem);
-  background-image: url('palazzo/umbria-terrace.jpg');
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 48%, rgb(24 18 13 / 72%)),
+    url('palazzo/umbria-grove.jpg') 61% 39% / cover no-repeat;
+  mask-image: linear-gradient(to bottom, transparent,
+    #000 clamp(3.5rem, 9vw, 7.5rem), #000 calc(100% - var(--bottom-fade)), transparent);
 }
 
 .home-umbria-text {
-  position: relative;
-  isolation: isolate;
   text-align: center;
-  padding: clamp(0.8rem, 2vw, 1.4rem) var(--page-gutter);
+  padding: 1rem var(--page-gutter) calc(var(--bottom-fade) + 0.65rem);
 }
 
-.home-umbria-text::before, .home-umbria-text::after {
-  content: '';
-  position: absolute;
-  inset-block: 0;
-  width: 34%;
-  z-index: -1;
-  background: left center / cover no-repeat;
+.home-umbria h2 {
+  margin: 0 0 0.5rem;
+  font: italic 400 clamp(2.35rem, 7.4vw, 5.5rem)/1 var(--display-font);
+  text-wrap: balance;
 }
 
-.home-umbria-text::before {
-  left: 0;
-  background-image: url('palazzo/umbria-banner-left.jpg');
-  mask-image: linear-gradient(to right, #000 60%, transparent);
-}
-
-.home-umbria-text::after {
-  right: 0;
-  background-position: right center;
-  background-image: url('palazzo/umbria-banner-right.jpg');
-  mask-image: linear-gradient(to left, #000 60%, transparent);
-}
-
-.home-umbria h2 { margin: 0 0 0.4rem; font: italic 400 clamp(2.25rem, 4.5vw, 4.2rem)/1 var(--display-font); }
-.home-closing { text-align: center; padding-block: clamp(0.9rem, 2.5vw, 1.55rem); }
-.home-closing > .wedding-eyebrow { font-size: 0.8rem; padding-inline: var(--page-gutter); }
-.home-reply { display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: 0.45rem 2rem; margin-bottom: 0.7rem; }
-.home-reply p { margin: 0; font-style: italic; }
+.home-umbria .wedding-link-row { column-gap: clamp(1.3rem, 6vw, 3.5rem); }
+.home-umbria .ink-link { font-size: clamp(1.13rem, 3.4vw, 1.8rem); font-style: normal; }
+.home-umbria .ink-link:hover { color: #fff; text-decoration-thickness: 2px; }
+.home-closing { text-align: center; padding-block: 0.85rem clamp(1.1rem, 3vw, 2rem); }
+.home-closing > .wedding-eyebrow { font-size: clamp(0.7rem, 2.6vw, 0.95rem); padding-inline: var(--page-gutter); }
+.home-reply { display: grid; justify-items: center; gap: 0.55rem; margin-bottom: 1rem; }
+.home-reply p { margin: 0; font: italic 400 clamp(1.12rem, 3.4vw, 1.65rem)/1.15 var(--display-font); }
 .home-reply p em { font: italic 400 clamp(2rem, 4vw, 3.4rem)/1.05 var(--display-font); }
+.home-reply .ink-link { font-size: clamp(1.15rem, 3.6vw, 1.5rem); }
 
 .schedule-page {
   position: relative;
@@ -595,7 +580,6 @@ textarea.letter-input { resize: vertical; }
   .home-dates { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1.4rem; }
   .home-dates .wedding-eyebrow { letter-spacing: 0.09em; }
   .home-weekend-note { text-align: center; }
-  .home-umbria-text::before, .home-umbria-text::after { opacity: 0.46; }
   .schedule-page::before { width: 60%; max-width: none; aspect-ratio: auto; opacity: 0.33; background-position: right top; background-size: auto 80%; }
   .schedule-days { width: auto; }
   .schedule-day { grid-template-columns: minmax(4.8rem, 22%) minmax(0, 1fr); gap: 0.75rem; }
