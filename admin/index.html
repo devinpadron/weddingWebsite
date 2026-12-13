@@ -544,6 +544,9 @@ const device = (ua) => {
   return 'Other';
 };
 
+// "Austin, Texas, United States" (approximate, from the visitor's IP); repeated parts are dropped.
+const place = (r) => [...new Set([r.city, r.region, r.country].filter(Boolean))].join(', ');
+
 function Visitors({ pw }) {
   const [rows, setRows] = useState(null);
   const [err, setErr] = useState('');
@@ -560,8 +563,8 @@ function Visitors({ pw }) {
   for (const r of ok) {
     const k = r.visitor_name.trim().toLowerCase();
     const p = people.get(k);
-    if (!p) people.set(k, { name: r.visitor_name, last: r.entered_at, first: r.entered_at, count: 1, device: device(r.user_agent), ids: [r.id] });
-    else { p.first = r.entered_at; p.count++; p.ids.push(r.id); }
+    if (!p) people.set(k, { name: r.visitor_name, last: r.entered_at, first: r.entered_at, count: 1, device: device(r.user_agent), place: place(r), ids: [r.id] });
+    else { p.first = r.entered_at; p.count++; p.ids.push(r.id); if (!p.place) p.place = place(r); }
   }
   const list = [...people.values()].sort((a, b) => a.name.localeCompare(b.name));
   return (
@@ -574,19 +577,19 @@ function Visitors({ pw }) {
       </div>
       {view === 'people' ? (
         <div className="wrap"><table>
-          <thead><tr><th className="sel"></th><th>Name entered</th><th>First visit</th><th>Latest visit</th><th>Times</th><th>Device</th></tr></thead>
+          <thead><tr><th className="sel"></th><th>Name entered</th><th>First visit</th><th>Latest visit</th><th>Times</th><th>Device</th><th>Latest location</th></tr></thead>
           <tbody>{list.map((p) => (
-            <tr key={p.name}><td className="sel"><Pick ids={p.ids} s={s} label={'Select all entries for ' + p.name} /></td><td>{p.name}</td><td style={{ whiteSpace: 'nowrap' }}>{fmt(p.first)}</td><td style={{ whiteSpace: 'nowrap' }}>{fmt(p.last)}</td><td>{p.count}</td><td>{p.device}</td></tr>
+            <tr key={p.name}><td className="sel"><Pick ids={p.ids} s={s} label={'Select all entries for ' + p.name} /></td><td>{p.name}</td><td style={{ whiteSpace: 'nowrap' }}>{fmt(p.first)}</td><td style={{ whiteSpace: 'nowrap' }}>{fmt(p.last)}</td><td>{p.count}</td><td>{p.device}</td><td>{p.place || '—'}</td></tr>
           ))}</tbody>
         </table></div>
       ) : (
         <div className="wrap"><table>
-          <thead><tr><th className="sel"></th><th>When</th><th>Page</th><th>Name entered</th><th>Password</th><th>Device</th></tr></thead>
+          <thead><tr><th className="sel"></th><th>When</th><th>Page</th><th>Name entered</th><th>Password</th><th>Device</th><th>Location</th></tr></thead>
           <tbody>{rows.map((r) => (
             <tr key={r.id}>
               <td className="sel"><Pick ids={[r.id]} s={s} label={'Select entry by ' + r.visitor_name} /></td>
               <td style={{ whiteSpace: 'nowrap' }}>{fmt(r.entered_at)}</td><td>{r.gate === 'savethedate' ? 'Save the date' : 'Site'}</td><td>{r.visitor_name}</td>
-              <td style={r.success ? null : { color: '#9B3A3A' }}>{r.success ? 'correct' : 'wrong'}</td><td>{device(r.user_agent)}</td>
+              <td style={r.success ? null : { color: '#9B3A3A' }}>{r.success ? 'correct' : 'wrong'}</td><td>{device(r.user_agent)}</td><td>{place(r) || '—'}</td>
             </tr>
           ))}</tbody>
         </table></div>

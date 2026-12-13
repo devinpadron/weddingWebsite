@@ -30,7 +30,17 @@
     if (stored && nameInput) nameInput.value = stored;
   } catch (e) {}
 
+  // Approximate location for the Admin visitor log, looked up from the visitor's IP.
+  // Started now so it's usually ready by the time they sign in; if it's slow or blocked, they sign in without it.
+  let place = null;
+  const placeReady = fetch('https://get.geojs.io/v1/ip/geo.json')
+    .then((r) => r.ok ? r.json() : null)
+    .then((d) => { if (d) place = { city: d.city || null, region: d.region || null, country: d.country || null }; })
+    .catch(() => {});
+  const waitForPlace = () => Promise.race([placeReady, new Promise((done) => setTimeout(done, 1500))]);
+
   async function passwordMatches(pw, name) {
+    await waitForPlace();
     const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/check_site_password', {
       method: 'POST',
       headers: {
@@ -38,7 +48,7 @@
         'apikey': SUPABASE_KEY,
         'Authorization': 'Bearer ' + SUPABASE_KEY,
       },
-      body: JSON.stringify({ attempt: pw, visitor_name: name, user_agent: navigator.userAgent, gate: GATE }),
+      body: JSON.stringify({ attempt: pw, visitor_name: name, user_agent: navigator.userAgent, gate: GATE, ...(place || {}) }),
     });
     if (!res.ok) throw new Error('rpc ' + res.status);
     return await res.json() === true;
