@@ -1,19 +1,29 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 // Sends a confirmation email when a new RSVP row is inserted.
-// Invoked by the `rsvp_confirmation_after_insert` Postgres trigger (pg_net),
-// which POSTs the new row plus a shared secret. Auth is the x-webhook-secret
-// header, so this function is deployed with verify_jwt = false.
+// Invoked by the `rsvp_confirmation_after_insert` Postgres trigger (pg_net), which POSTs { id } of the new row.
+// Deployed with verify_jwt = false, and needs no shared secret: the function reads the RSVP from the
+// database itself and claims it by setting confirmation_sent_at, so it only ever emails the address a
+// real RSVP gave, and only once per RSVP. (A shared secret used to guard this, and broke silently when the
+// copy in the function's settings stopped matching the one in the trigger.)
 //
 // Required env (set in the Supabase dashboard → Edge Functions → Secrets):
 //   RESEND_API_KEY   Resend API key
-//   WEBHOOK_SECRET   must match the secret in the DB trigger
+// Provided by Supabase: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_SECRET_KEYS)
 // Optional env:
 //   RSVP_FROM        e.g. "Samantha & Devin <rsvp@samanthaanddevin.com>"
 
-const WEBHOOK_SECRET = Deno.env.get("WEBHOOK_SECRET") ?? "";
+const SB_URL = Deno.env.get("SUPABASE_URL") ?? "";
+const SB_KEY = (() => {
+  try {
+    const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+    if (keys.default) return String(keys.default);
+  } catch { /* fall through */ }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+})();
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY") ?? "";
 const FROM = Deno.env.get("RSVP_FROM") ?? "Samantha & Devin <rsvp@samanthaanddevin.com>";
+const SITE = "https://www.samanthaanddevin.com/";
 
 const esc = (s: string) =>
   String(s ?? "").replace(/[&<>"']/g, (c) =>
@@ -43,7 +53,7 @@ function buildEmail(r: Record<string, unknown>) {
   if (attending && diet) rows.push(cell("Dietary", esc(diet).replace(/\n/g, "<br>")));
 
   const closing = attending
-    ? "Check the website for the schedule, travel notes and where you are staying. See you in June."
+    ? "The website has the schedule, travel notes and where you are staying. See you in June."
     : "We will raise a glass for you on Wednesday, June 2nd.";
 
   const html = `<!doctype html><html><body style="margin:0;background:#F5F0E8;">
@@ -58,7 +68,13 @@ function buildEmail(r: Record<string, unknown>) {
           <p style="font-family:Georgia,serif;font-style:italic;font-size:26px;color:#2C2A25;line-height:1.3;margin:0 0 18px;text-align:center;">${attending ? "We can’t wait to see you." : "We’ll miss you."}</p>
           <p style="font-family:Arial,sans-serif;font-size:15px;color:#3a382f;line-height:1.7;margin:0 0 24px;">${lede}</p>
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-family:Arial,sans-serif;font-size:14px;color:#2C2A25;border-top:1px solid rgba(124,110,90,.2);border-bottom:1px solid rgba(124,110,90,.2);margin:0 0 24px;">${rows.join("")}</table>
-          <p style="font-family:Arial,sans-serif;font-size:15px;color:#3a382f;line-height:1.7;margin:0 0 8px;">${closing}</p>
+          <p style="font-family:Arial,sans-serif;font-size:15px;color:#3a382f;line-height:1.7;margin:0 0 22px;">${closing}</p>
+          <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:0 auto 8px;">
+            <tr><td bgcolor="#392A1E" style="background:#392A1E;">
+              <a href="${SITE}" target="_blank" style="display:inline-block;padding:13px 28px;font-family:Arial,sans-serif;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#F2E9DC;text-decoration:none;">Visit the website</a>
+            </td></tr>
+          </table>
+          <p style="font-family:Arial,sans-serif;font-size:12px;color:#7A6E5A;line-height:1.6;margin:0;text-align:center;"><a href="${SITE}" target="_blank" style="color:#7A6E5A;">samanthaanddevin.com</a></p>
           <p style="font-family:Arial,sans-serif;font-size:15px;color:#3a382f;line-height:1.7;margin:24px 0 0;">With love,<br>Samantha &amp; Devin</p>
         </td></tr>
         <tr><td style="padding:8px 44px 40px;"></td></tr>
@@ -67,20 +83,36 @@ function buildEmail(r: Record<string, unknown>) {
   </table>
 </body></html>`;
 
-  const text = `${attending ? "We can't wait to see you." : "We'll miss you."}\n\n${lede}\n\nGuests: ${String(r.name ?? "")}\nAttending: ${attending ? "Joyfully, yes" : "Regretfully, no"}${attending && diet ? `\nDietary: ${diet}` : ""}\n\n${closing}\n\nWith love,\nSamantha & Devin`;
+  const text = `${attending ? "We can't wait to see you." : "We'll miss you."}\n\n${lede}\n\nGuests: ${String(r.name ?? "")}\nAttending: ${attending ? "Joyfully, yes" : "Regretfully, no"}${attending && diet ? `\nDietary: ${diet}` : ""}\n\n${closing}\n${SITE}\n\nWith love,\nSamantha & Devin`;
 
   return { subject, html, text };
+}
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+
+// Sets confirmation_sent_at on one RSVP. With claim, only if it is still unset, returning the row
+// (or nothing if it was already sent or doesn't exist).
+async function setSent(id: string, at: string | null, claim: boolean) {
+  const filter = `id=eq.${id}` + (claim ? "&confirmation_sent_at=is.null" : "");
+  const res = await fetch(`${SB_URL}/rest/v1/rsvps?${filter}`, {
+    method: "PATCH",
+    headers: {
+      apikey: SB_KEY,
+      Authorization: `Bearer ${SB_KEY}`,
+      "Content-Type": "application/json",
+      Prefer: "return=representation",
+    },
+    body: JSON.stringify({ confirmation_sent_at: at }),
+  });
+  if (!res.ok) throw new Error(`database ${res.status}: ${await res.text()}`);
+  const rows = await res.json();
+  return (rows[0] ?? null) as Record<string, unknown> | null;
 }
 
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") {
     return new Response("Method not allowed", { status: 405 });
-  }
-
-  // Shared-secret auth from the DB trigger
-  const provided = req.headers.get("x-webhook-secret") ?? "";
-  if (!WEBHOOK_SECRET || provided !== WEBHOOK_SECRET) {
-    return new Response("Unauthorized", { status: 401 });
   }
 
   let body: Record<string, unknown>;
@@ -90,24 +122,28 @@ Deno.serve(async (req: Request) => {
     return new Response("Bad JSON", { status: 400 });
   }
 
-  // Accept either the raw row or a { record } envelope
-  const record = (body.record ?? body) as Record<string, unknown>;
-  const to = String(record.email ?? "").trim();
-
-  if (!to || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
-    // No usable email: nothing to send, but not an error worth retrying
-    return new Response(JSON.stringify({ skipped: "no valid email" }), {
-      status: 200,
-      headers: { "Content-Type": "application/json" },
-    });
+  // Accept { id }, the raw row, or a { record } envelope; only the id is used.
+  const id = String(((body.record ?? body) as Record<string, unknown>).id ?? "");
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+    return json({ error: "missing RSVP id" }, 400);
   }
 
+  if (!SB_URL || !SB_KEY) {
+    console.error("Supabase URL or service key missing, cannot read the RSVP");
+    return json({ error: "database not configured" }, 500);
+  }
   if (!RESEND_API_KEY) {
     console.error("RESEND_API_KEY not set, cannot send confirmation");
-    return new Response(JSON.stringify({ error: "email provider not configured" }), {
-      status: 500,
-      headers: { "Content-Type": "application/json" },
-    });
+    return json({ error: "email provider not configured" }, 500);
+  }
+
+  const record = await setSent(id, new Date().toISOString(), true);
+  if (!record) return json({ skipped: "already sent, or no such RSVP" });
+
+  const to = String(record.email ?? "").trim();
+  if (!to || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
+    // No usable email: nothing to send, but not an error worth retrying
+    return json({ skipped: "no valid email" });
   }
 
   const { subject, html, text } = buildEmail(record);
@@ -124,16 +160,12 @@ Deno.serve(async (req: Request) => {
   if (!resp.ok) {
     const detail = await resp.text();
     console.error("Resend error", resp.status, detail);
-    return new Response(JSON.stringify({ error: "send failed", status: resp.status, detail }), {
-      status: 502,
-      headers: { "Content-Type": "application/json" },
-    });
+    // Not sent: unclaim it so it can be sent again.
+    await setSent(id, null, false).catch((e) => console.error("Could not unclaim", id, e));
+    return json({ error: "send failed", status: resp.status, detail }, 502);
   }
 
   const out = await resp.json();
-  console.log("Confirmation sent", out?.id ?? "", "to", to);
-  return new Response(JSON.stringify({ ok: true, id: out?.id ?? null }), {
-    status: 200,
-    headers: { "Content-Type": "application/json" },
-  });
+  console.log("Confirmation sent", out?.id ?? "", "for RSVP", id);
+  return json({ ok: true, id: out?.id ?? null });
 });
