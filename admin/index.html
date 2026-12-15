@@ -91,6 +91,12 @@
   .add-toggle { margin-bottom: 14px; }
   .check { display: flex; align-items: center; gap: 8px; font-size: 14px; padding-bottom: 6px; }
   .check input { width: 18px; height: 18px; }
+  /* Hidden names: our own visits, left out of the visitor log and code lookups */
+  .hidden-names { background: #fff; border: 0.5px solid var(--hairline); padding: 14px 16px; margin-bottom: 16px; }
+  .hidden-names .row { gap: 8px; }
+  .hidden-names .chip { display: inline-flex; align-items: center; gap: 6px; text-transform: none; letter-spacing: 0.02em; font-size: 13px; background: #FBF8F3; }
+  .hidden-names .chip button { border: none; background: none; padding: 0 2px; font-size: 15px; line-height: 1; color: var(--umber); cursor: pointer; }
+  .hidden-names form { display: flex; gap: 8px; flex: 1 1 260px; max-width: 420px; }
   /* Visitor log: one sign-in's details, label beside value */
   .kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 18px; font-size: 13px; }
   .kv > span { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--umber); padding-top: 3px; }
@@ -533,14 +539,73 @@ function Passports({ pw }) {
   );
 }
 
+// Names to leave out of the visitor log and code lookups (our own visits). Saved in Supabase, so the
+// same list applies on every device. A name matches exactly, ignoring case and extra spaces.
+const nameKey = (n) => String(n || '').trim().replace(/\s+/g, ' ').toLowerCase();
+
+function useHiddenNames(pw) {
+  const [names, setNames] = useState(null);   // null while loading
+  const [err, setErr] = useState('');
+  const [showHidden, setShowHidden] = useState(false);
+  useEffect(() => {
+    rpc('admin_hidden_names', { pw }).then((n) => setNames(n || [])).catch((e) => { setNames([]); setErr(e.message); });
+  }, []);
+  const save = async (next) => {
+    setErr('');
+    try { setNames(await rpc('admin_set_hidden_names', { pw, names: next })); }
+    catch (e) { setErr(e.message); }
+  };
+  const set = new Set(names || []);
+  return {
+    names: names || [], ready: names !== null, err, showHidden, setShowHidden,
+    hides: (name) => !showHidden && set.has(nameKey(name)),
+    add: (name) => { const k = nameKey(name); if (k && !set.has(k)) return save([...set, k]); },
+    remove: (k) => save([...set].filter((x) => x !== k)),
+  };
+}
+
+// The saved list: a chip per name (x to stop hiding it), a box to add one, and a switch to show them anyway.
+function HiddenNames({ h, hiddenCount }) {
+  const [draft, setDraft] = useState('');
+  const add = (e) => { e.preventDefault(); h.add(draft); setDraft(''); };
+  return (
+    <div className="hidden-names">
+      <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
+        <span className="muted">
+          <strong style={{ fontWeight: 500 }}>Hidden names</strong> &middot; left out of the lists and counts below
+          {hiddenCount > 0 && !h.showHidden ? ` (${hiddenCount} hidden)` : ''}
+        </span>
+        {h.names.length > 0 && <label className="pick"><input type="checkbox" checked={h.showHidden} onChange={(e) => h.setShowHidden(e.target.checked)} /> Show them anyway</label>}
+      </div>
+      <div className="row">
+        {h.names.map((n) => (
+          <span key={n} className="chip">{n}<button type="button" onClick={() => h.remove(n)} aria-label={'Stop hiding ' + n} title="Stop hiding">&times;</button></span>
+        ))}
+        <form onSubmit={add}>
+          <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Add a name to hide, e.g. Devin Padron" aria-label="Name to hide" />
+          <button className="btn sm" disabled={!nameKey(draft)}>Hide</button>
+        </form>
+      </div>
+      <p className="muted" style={{ fontSize: 12, margin: '8px 0 0' }}>
+        A name has to match what was typed at the gate (capitals and extra spaces don&rsquo;t matter), so add each spelling you&rsquo;ve used.
+        Pages opened without a name on a device that one of these names signed in on are hidden too.
+      </p>
+      {h.err && <p className="err">{h.err}</p>}
+    </div>
+  );
+}
+
 function Lookups({ pw }) {
-  const [rows, setRows] = useState(null);
+  let [rows, setRows] = useState(null);
   const [err, setErr] = useState('');
   const s = useSelection();
+  const h = useHiddenNames(pw);
   const load = () => rpc('admin_lookups', { pw }).then(setRows).catch((e) => setErr(e.message));
   useEffect(() => { load(); }, []);
   if (err) return <p className="err">{err}</p>;
-  if (!rows) return <p className="muted">Loading…</p>;
+  if (!rows || !h.ready) return <p className="muted">Loading…</p>;
+  const all = rows;
+  rows = all.filter((r) => !h.hides(r.visitor_name));
   const seen = new Set(rows.filter((r) => r.found).map((r) => r.code.toUpperCase()));
   return (
     <>
@@ -548,6 +613,7 @@ function Lookups({ pw }) {
         <span className="muted">{seen.size} different valid codes looked up · {rows.length} lookups total (latest 500)</span>
         <SelectBar s={s} allIds={rows.map((r) => r.id)} what="code lookups" onDelete={delRows(pw, 'lookups')} onDone={load} />
       </div>
+      <HiddenNames h={h} hiddenCount={all.length - rows.length} />
       <div className="wrap"><table>
         <thead><tr><th className="sel"></th><th>When</th><th>Name entered at login</th><th>Code entered</th><th>Found</th></tr></thead>
         <tbody>{rows.map((r) => (
@@ -658,21 +724,30 @@ const dur = (sec) => {
 const VISIT_GAP_MS = 30 * 60 * 1000;  // activity more than 30 minutes apart counts as a separate visit
 
 function Visitors({ pw }) {
-  const [rows, setRows] = useState(null);
-  const [views, setViews] = useState(null);
+  let [rows, setRows] = useState(null);
+  let [views, setViews] = useState(null);
   const [err, setErr] = useState('');
   const [view, setView] = useState('people');
   const [only, setOnly] = useState('');      // log or page views for one person (their key)
   const [open, setOpen] = useState(() => new Set());
   const s = useSelection();
+  const h = useHiddenNames(pw);
   const load = () => Promise.all([rpc('admin_site_entries', { pw }), rpc('admin_page_views', { pw })])
     .then(([r, v]) => { setRows(r); setViews(v); }).catch((e) => setErr(e.message));
   useEffect(() => { load(); }, []);
   if (err) return <p className="err">{err}</p>;
-  if (!rows || !views) return <p className="muted">Loading…</p>;
+  if (!rows || !views || !h.ready) return <p className="muted">Loading…</p>;
+  // Leave out the hidden names, plus unnamed page views from the devices those names used.
+  const hiddenDevices = new Set([
+    ...rows.filter((r) => h.hides(r.visitor_name) && r.details && r.details.device_id).map((r) => r.details.device_id),
+    ...views.filter((v) => v.visitor_name && h.hides(v.visitor_name) && v.device_id).map((v) => v.device_id),
+  ]);
+  const allCount = rows.length + views.length;
+  rows = rows.filter((r) => !h.hides(r.visitor_name));
+  views = views.filter((v) => v.visitor_name ? !h.hides(v.visitor_name) : !(v.device_id && hiddenDevices.has(v.device_id)));
+  const hiddenCount = allCount - rows.length - views.length;
   const ok = rows.filter((r) => r.success);
   const failed = rows.length - ok.length;
-  const nameKey = (n) => (n || '').trim().toLowerCase();
   const viewKey = (v) => v.visitor_name ? nameKey(v.visitor_name) : 'device:' + (v.device_id || v.id);
   // Where each device signed in from, to place its page views (which don't look up a location themselves).
   const devicePlace = new Map();
@@ -736,6 +811,7 @@ function Visitors({ pw }) {
         <button className={'btn' + (view === 'log' ? '' : ' ghost')} onClick={() => show('', 'log')}>Sign-ins</button>
         <SelectBar s={s} allIds={allIds} what="visitor log entries" onDelete={del} onDone={load} />
       </div>
+      <HiddenNames h={h} hiddenCount={hiddenCount} />
       {view === 'people' && (
         <div className="wrap"><table>
           <thead><tr><th className="sel"></th><th>Name entered</th><th>First seen</th><th>Last seen</th><th>Visits</th><th>Time on site</th><th>Pages read</th><th>Devices</th><th>Locations</th></tr></thead>
@@ -746,6 +822,7 @@ function Visitors({ pw }) {
                 {p.viewIds.length > 0 && <button className="linkbtn" onClick={() => show(p.key, 'pages')}>pages</button>}
                 {p.viewIds.length > 0 && p.signIns > 0 && <span className="muted"> · </span>}
                 {p.signIns > 0 && <button className="linkbtn" onClick={() => show(p.key, 'log')}>sign-ins ({p.signIns})</button>}
+                {!p.key.startsWith('device:') && !h.names.includes(p.key) && <>{(p.viewIds.length > 0 || p.signIns > 0) && <span className="muted"> · </span>}<button className="linkbtn" onClick={() => h.add(p.name)} title="Leave this name out of the visitor log from now on">hide</button></>}
               </div></td>
               <td style={{ whiteSpace: 'nowrap' }}>{fmt(p.first)}</td><td style={{ whiteSpace: 'nowrap' }}>{fmt(p.last)}</td>
               <td>{p.visits}</td>

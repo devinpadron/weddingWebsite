@@ -187,6 +187,37 @@
 .home-dates a:hover em { text-decoration: underline; }
 .home-dates em { font: italic 500 clamp(1.16rem, 2.8vw, 1.85rem)/1.1 var(--display-font); }
 
+/* Countdown: a little calendar page, pinned slightly askew */
+.countdown { display: grid; justify-items: center; gap: 0.7rem; margin: clamp(1.6rem, 4vw, 2.6rem) auto 0.4rem; }
+.countdown-page {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: clamp(8.5rem, 22vw, 10.5rem);
+  padding: 1.35rem 0.75rem 0.85rem;
+  background: linear-gradient(rgb(255 253 246 / 62%), rgb(255 253 246 / 62%)), var(--paper), var(--parchment);
+  border: 1px solid var(--hairline);
+  border-top: 0.55rem solid var(--espresso);
+  box-shadow: 0 1px 0 var(--hairline-soft), 0 0.65rem 1.4rem -0.8rem rgb(57 42 30 / 45%);
+  transform: rotate(-2.5deg);
+  transform-origin: 50% 0;
+  transition: transform 0.4s ease;
+}
+.countdown-page:hover { animation: countdown-sway 0.9s ease-in-out; }
+@keyframes countdown-sway {
+  0%, 100% { transform: rotate(-2.5deg); }
+  30% { transform: rotate(2deg); }
+  60% { transform: rotate(-4deg); }
+  80% { transform: rotate(-1.5deg); }
+}
+.countdown-rings { position: absolute; top: -0.95rem; inset-inline: 0; display: flex; justify-content: center; gap: 3.2rem; }
+.countdown-rings i { width: 0.5rem; height: 1.1rem; border: 1.5px solid var(--travertine); border-radius: 0.3rem; background: var(--parchment); }
+.countdown-top { font: 500 0.72rem/1 var(--display-font); letter-spacing: 0.28em; text-transform: uppercase; color: var(--umber); }
+.countdown-num { margin: 0.2rem 0 0; font: italic 300 clamp(3.6rem, 10vw, 4.6rem)/1 var(--display-font); letter-spacing: -0.04em; font-variant-numeric: lining-nums; }
+.countdown-unit { font: 400 clamp(1.5rem, 4vw, 1.9rem)/1 var(--script-font); }
+.countdown-note { margin: 0; font: italic 500 clamp(1.05rem, 2.4vw, 1.3rem)/1.2 var(--display-font); color: var(--umber); }
+@media (prefers-reduced-motion: reduce) { .countdown-page:hover { animation: none; } }
+
 .home-umbria {
   --bottom-fade: clamp(2.25rem, 5vw, 4rem);
   position: relative;

@@ -1,3 +1,36 @@
+// Whole days from today (the visitor's own calendar) to the welcome evening, June 1, 2027.
+function daysToGo() {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((new Date(2027, 5, 1) - today) / 86400000);
+}
+
+// A little calendar page counting down the days; it turns over by itself at midnight.
+function Countdown() {
+  const [days, setDays] = React.useState(daysToGo);
+  React.useEffect(() => {
+    const now = new Date();
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const t = setTimeout(() => setDays(daysToGo()), midnight - now + 1000);
+    return () => clearTimeout(t);
+  }, [days]);
+  if (days < 0) return null;
+  return (
+    <div className="countdown" role="timer" aria-live="off"
+         aria-label={days === 0 ? 'The welcome evening is today' : `${days} ${days === 1 ? 'day' : 'days'} until June 1`}>
+      <div className="countdown-page" aria-hidden="true">
+        <span className="countdown-rings"><i /><i /></span>
+        <span className="countdown-top">{days === 0 ? 'Oggi!' : days === 1 ? 'Manca' : 'Mancano'}</span>
+        <span className="countdown-num">{days === 0 ? '\u2665' : days}</span>
+        <span className="countdown-unit">{days === 0 ? 'ci vediamo' : days === 1 ? 'giorno' : 'giorni'}</span>
+      </div>
+      <p className="countdown-note">
+        {days === 0 ? 'Today\u2019s the day. Benvenuti!' : 'until we\u2019re together in Umbria'}
+      </p>
+    </div>
+  );
+}
+
 function Home() {
   return (
     <div className="wedding-home">
@@ -14,6 +47,7 @@ function Home() {
       <section id="weekend" className="home-weekend wedding-frame">
         <h2>Insieme.</h2>
         <p className="home-weekend-note">Three days in Italy. All of our favorite people.</p>
+        <Countdown />
         <div className="home-dates">
           <a href="/schedule/#june-1"><span className="wedding-eyebrow">June 1</span><em>Benvenuti</em></a>
           <a href="/schedule/#june-2"><span className="wedding-eyebrow">June 2</span><em>The wedding</em></a>
