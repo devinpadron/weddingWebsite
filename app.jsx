@@ -20,12 +20,12 @@ function Countdown() {
          aria-label={days === 0 ? 'The welcome evening is today' : `${days} ${days === 1 ? 'day' : 'days'} until June 1`}>
       <div className="countdown-page" aria-hidden="true">
         <span className="countdown-rings"><i /><i /></span>
-        <span className="countdown-top">{days === 0 ? 'Oggi!' : days === 1 ? 'Manca' : 'Mancano'}</span>
+        <span className="countdown-top">{days === 0 ? 'Today' : 'Only'}</span>
         <span className="countdown-num">{days === 0 ? '\u2665' : days}</span>
-        <span className="countdown-unit">{days === 0 ? 'ci vediamo' : days === 1 ? 'giorno' : 'giorni'}</span>
+        <span className="countdown-unit">{days === 0 ? 'is the day' : days === 1 ? 'day' : 'days'}</span>
       </div>
       <p className="countdown-note">
-        {days === 0 ? 'Today\u2019s the day. Benvenuti!' : 'until we\u2019re together in Umbria'}
+        {days === 0 ? 'Welcome to Umbria!' : 'until we\u2019re together in Umbria'}
       </p>
     </div>
   );
