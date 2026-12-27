@@ -28,6 +28,9 @@
   .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   .err { color: #9B3A3A; font-size: 13px; margin-top: 10px; }
   .wrap { overflow-x: auto; }
+  .visitor-group { background: var(--hairline-soft); }
+  .visitor-group th { font-size: 14px; letter-spacing: normal; text-transform: none; }
+  .visitor-group strong { margin-right: 12px; }
   .muted { color: var(--umber); font-size: 13px; }
   .login { max-width: 420px; margin: 120px auto 0; }
 
@@ -595,25 +598,71 @@ function HiddenNames({ h, hiddenCount }) {
   );
 }
 
+function codeActivity(rooms, activity, hides) {
+  const key = (code) => code.trim().toUpperCase();
+  const codes = new Map(rooms.map(({ code, guest_name }) =>
+    [key(code), { code, guest_name, total: 0, last: null, visitors: new Map() }]));
+  for (const row of activity) {
+    const item = codes.get(key(row.code));
+    if (!item || hides(row.visitor_name)) continue;
+    const k = nameKey(row.visitor_name);
+    if (!item.visitors.has(k)) item.visitors.set(k, { name: k ? row.visitor_name.trim() : 'Unknown', count: 0 });
+    const count = row.entries ?? 1;
+    item.visitors.get(k).count += count;
+    item.total += count;
+    if (!item.last || Date.parse(row.looked_up_at) > Date.parse(item.last)) item.last = row.looked_up_at;
+  }
+  return [...codes.values()].sort((a, b) => new Date(b.last) - new Date(a.last) || a.code.localeCompare(b.code));
+}
+
 function Lookups({ pw }) {
-  let [rows, setRows] = useState(null);
+  const [data, setData] = useState(null);
+  const [filter, setFilter] = useState('all');
   const [err, setErr] = useState('');
   const s = useSelection();
   const h = useHiddenNames(pw);
-  const load = () => rpc('admin_lookups', { pw }).then(setRows).catch((e) => setErr(e.message));
+  const load = async () => {
+    try {
+      const [all, rooms] = await Promise.all([rpc('admin_lookups', { pw }), rpc('admin_accommodations', { pw })]);
+      // Smaller logs already contain the entire history. Keep the log usable before migration.
+      const history = all.length >= 500 ? await rpc('admin_code_activity', { pw }).catch(() => null) : null;
+      setData({ all, rooms, activity: history ?? all.filter(r => r.found), limited: !history && all.length >= 500 });
+    } catch (e) { setErr(e.message); }
+  };
   useEffect(() => { load(); }, []);
   if (err) return <p className="err">{err}</p>;
-  if (!rows || !h.ready) return <p className="muted">Loading…</p>;
-  const all = rows;
-  rows = all.filter((r) => !h.hides(r.visitor_name));
-  const seen = new Set(rows.filter((r) => r.found).map((r) => r.code.toUpperCase()));
+  if (!data || !h.ready) return <p className="muted">Loading…</p>;
+  const { all, rooms, activity, limited } = data;
+  const rows = all.filter((r) => !h.hides(r.visitor_name));
+  const codes = codeActivity(rooms, activity, h.hides);
+  const searched = codes.filter(c => c.total).length;
+  const missing = limited ? 'No recent searches' : 'Not searched';
+  const visible = codes.filter(c => filter === 'all' || (filter === 'searched') === (c.total > 0));
   return (
     <>
+      <HiddenNames h={h} hiddenCount={all.length - rows.length} />
+      <h2 className="group">Code tracker</h2>
+      {limited && <p className="err">Full history unavailable. Counts and search status cover only the latest 500 lookups.</p>}
       <div className="row" style={{ marginBottom: 14 }}>
-        <span className="muted">{seen.size} different valid codes looked up · {rows.length} lookups total (latest 500)</span>
+        {[['all', 'All codes', codes.length], ['searched', 'Searched', searched], ['missing', missing, codes.length - searched]].map(([id, label, count]) =>
+          <button key={id} className={'btn' + (filter === id ? '' : ' ghost')} aria-pressed={filter === id} onClick={() => setFilter(id)}>{label} ({count})</button>)}
+      </div>
+      <div className="wrap"><table>
+        <thead><tr><th>Code</th><th>Assigned to</th><th>Times entered</th><th>Entered by</th><th>Last searched</th></tr></thead>
+        <tbody>{visible.map(c => (
+          <tr key={c.code}>
+            <td><strong>{c.code}</strong></td><td>{c.guest_name || '—'}</td><td>{c.total}</td>
+            <td>{[...c.visitors.values()].map(v => v.name + ' (' + v.count + ')').join(' · ') || '—'}</td>
+            <td>{fmt(c.last) || missing}</td>
+          </tr>
+        ))}</tbody>
+      </table></div>
+      {!visible.length && <p className="muted">No codes in this group.</p>}
+      <h2 className="group">Lookup history</h2>
+      <div className="row" style={{ marginBottom: 14 }}>
+        <span className="muted">{rows.length} visible lookups (latest 500, including unsuccessful attempts)</span>
         <SelectBar s={s} allIds={rows.map((r) => r.id)} what="code lookups" onDelete={delRows(pw, 'lookups')} onDone={load} />
       </div>
-      <HiddenNames h={h} hiddenCount={all.length - rows.length} />
       <div className="wrap"><table>
         <thead><tr><th className="sel"></th><th>When</th><th>Name entered at login</th><th>Code entered</th><th>Found</th></tr></thead>
         <tbody>{rows.map((r) => (
@@ -783,6 +832,15 @@ function Visitors({ pw }) {
   const list = [...people.values()].sort((a, b) => a.name.localeCompare(b.name));
   const logRows = only ? rows.filter((r) => nameKey(r.visitor_name) === only) : rows;
   const viewRows = only ? views.filter((v) => viewKey(v) === only) : views;
+  // Insertion order puts the person with the most recent page view first.
+  const groups = new Map();
+  if (view === 'pages') {
+    for (const v of [...viewRows].sort((a, b) => Date.parse(b.viewed_at) - Date.parse(a.viewed_at))) {
+      const key = viewKey(v);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(v);
+    }
+  }
   const toggle = (id) => setOpen((o) => { const n = new Set(o); n.has(id) ? n.delete(id) : n.add(id); return n; });
   const show = (k, v) => { setOnly(k); setView(v); };
   const pagesRead = (p) => [...p.pages].sort((a, b) => b[1] - a[1]).map(([pg, sec]) => pg + (sec ? ' ' + dur(sec) : '')).join(' · ');
@@ -838,12 +896,19 @@ function Visitors({ pw }) {
         <>
         {onlyBar}
         <div className="wrap"><table>
-          <thead><tr><th className="sel"></th><th>When</th><th>Name</th><th>Page</th><th>Time on page</th><th>Read down to</th><th>Device</th><th>Location</th><th>Came from</th></tr></thead>
-          <tbody>{viewRows.map((v) => (
+          <thead><tr><th className="sel"></th><th>When</th><th>Page</th><th>Time on page</th><th>Read down to</th><th>Device</th><th>Location</th><th>Came from</th></tr></thead>
+          {[...groups].map(([key, group]) => (
+          <tbody key={key}>
+            <tr className="visitor-group">
+              <td className="sel"><Pick ids={group.map(v => v.id)} s={s} label={'Select page views by ' + people.get(key).name} /></td>
+              <th scope="rowgroup" colSpan={7}><strong>{people.get(key).name}</strong>
+                <span className="muted">{group.length} {group.length === 1 ? 'view' : 'views'} · Latest {fmt(group[0].viewed_at)}</span>
+              </th>
+            </tr>
+            {group.map((v) => (
             <tr key={v.id}>
               <td className="sel"><Pick ids={[v.id]} s={s} label={'Select page view by ' + (v.visitor_name || 'unknown')} /></td>
               <td style={{ whiteSpace: 'nowrap' }}>{fmt(v.viewed_at)}</td>
-              <td>{v.visitor_name || <span className="muted">Unknown</span>}</td>
               <td>{pageName(v)}</td>
               {v.source === 'backfill'
                 ? <td colSpan={2} className="muted" style={{ fontSize: 12 }}>From their invitation-code lookup; time and scroll weren't recorded yet</td>
@@ -852,7 +917,9 @@ function Visitors({ pw }) {
               <td title={v.ip || ''}>{(v.device_id && devicePlace.get(v.device_id)) || (v.ip ? 'IP ' + v.ip : '—')}</td>
               <td>{referrerName(v.referrer) || '—'}</td>
             </tr>
-          ))}</tbody>
+            ))}
+          </tbody>
+          ))}
         </table></div>
         {viewRows.length === 0 && <p className="muted" style={{ marginTop: 14 }}>No page views recorded yet.</p>}
         </>
