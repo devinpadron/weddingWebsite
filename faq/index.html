@@ -23,7 +23,7 @@
   } catch (e) {}
 </script>
 <link rel="stylesheet" href="../site.css">
-<link rel="stylesheet" href="../wedding.css?v=rsvpdate">
+<link rel="stylesheet" href="../wedding.css?v=church">
 
 </head>
 <body>
@@ -73,6 +73,14 @@
           <summary>When are we celebrating?</summary>
           <div class="answer">
             <p>Join us June 1–4, 2027. The wedding is on June 2. Please be on site by <strong>Tuesday, June 1st</strong>. If you can, arrive a day or two earlier to acclimate and shake off the flight, so you&rsquo;re not tired for the week.</p>
+          </div>
+        </details>
+        <details class="qa">
+          <summary>Will you be getting married in the Catholic Church?</summary>
+          <div class="answer">
+            <p>Yes! Our Catholic wedding Mass will take place on Sunday, May 2, 2027, at 3:30 PM at Saint Rose of Lima Church in Massapequa, New York.</p>
+            <p>Those who wish to witness our marriage and join us in prayer are warmly welcome to attend. Attendance is entirely optional, and there is no expectation to travel or make additional arrangements to be there.</p>
+            <p>Our invitation in New York is for the wedding Mass only, as our wedding festivities will take place in Italy this June. We cannot wait to celebrate our marriage with you there!</p>
           </div>
         </details>
         <details class="qa">
@@ -577,7 +585,7 @@
 <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
 <script type="text/babel" src="../sections.jsx?v=rsvpdate"></script>
 <script type="text/babel" src="../sections2.jsx?v=passportmove"></script>
-<script type="text/babel" src="../page.jsx"></script>
+<script type="text/babel" src="../page.jsx?v=church"></script>
 <script type="text/babel">
   function FAQChrome() {
     const [rsvpOpen, setRsvpOpen] = useRSVPOpen();
@@ -586,6 +594,7 @@
       <>
         <Nav onRSVP={openRSVP} />
         <RSVPModal open={rsvpOpen} onClose={() => setRsvpOpen(false)} />
+        <ChurchAnnouncement rsvpOpen={rsvpOpen} />
       </>
     );
   }
